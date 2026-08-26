@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"encoding/json"
 
-	"github.com/mlange-42/beecs/comp"
+	"github.com/fzeitner/nbeecs/comp"
 )
 
 // WorkingDirectory for file I/O.

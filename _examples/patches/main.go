@@ -2,12 +2,12 @@
 package main
 
 import (
+	"github.com/fzeitner/nbeecs/comp"
+	"github.com/fzeitner/nbeecs/enum/interp"
+	"github.com/fzeitner/nbeecs/model"
+	"github.com/fzeitner/nbeecs/obs"
+	"github.com/fzeitner/nbeecs/params"
 	"github.com/mlange-42/ark-tools/reporter"
-	"github.com/mlange-42/beecs/comp"
-	"github.com/mlange-42/beecs/enum/interp"
-	"github.com/mlange-42/beecs/model"
-	"github.com/mlange-42/beecs/obs"
-	"github.com/mlange-42/beecs/params"
 )
 
 func main() {

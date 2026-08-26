@@ -3,7 +3,7 @@ package params_test
 import (
 	"testing"
 
-	"github.com/mlange-42/beecs/params"
+	"github.com/fzeitner/nbeecs/params"
 	"github.com/stretchr/testify/assert"
 )
 

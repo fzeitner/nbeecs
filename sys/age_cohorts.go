@@ -1,8 +1,8 @@
 package sys
 
 import (
+	"github.com/fzeitner/nbeecs/globals"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/globals"
 )
 
 // AgeCohorts moves all cohort-based age classes to the next day's cohort.

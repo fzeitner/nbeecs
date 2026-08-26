@@ -3,9 +3,9 @@ package globals
 import (
 	"math/rand/v2"
 
+	"github.com/fzeitner/nbeecs/comp"
+	"github.com/fzeitner/nbeecs/enum/activity"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/comp"
-	"github.com/mlange-42/beecs/enum/activity"
 )
 
 // ForagerFactory is a helper resource for creating forager squadron entities.

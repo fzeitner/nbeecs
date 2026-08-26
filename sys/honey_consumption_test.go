@@ -4,10 +4,10 @@ import (
 	"math"
 	"testing"
 
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/globals"
-	"github.com/mlange-42/beecs/params"
 	"github.com/stretchr/testify/assert"
 )
 

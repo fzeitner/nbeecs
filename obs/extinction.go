@@ -1,9 +1,9 @@
 package obs
 
 import (
+	"github.com/fzeitner/nbeecs/globals"
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/globals"
 )
 
 // Extinction is a row observer for the tick of extinction of all bees.

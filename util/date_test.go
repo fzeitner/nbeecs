@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/mlange-42/beecs/util"
+	"github.com/fzeitner/nbeecs/util"
 	"github.com/stretchr/testify/assert"
 )
 

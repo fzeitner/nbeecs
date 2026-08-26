@@ -1,10 +1,10 @@
 package sys
 
 import (
+	"github.com/fzeitner/nbeecs/comp"
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/comp"
-	"github.com/mlange-42/beecs/globals"
-	"github.com/mlange-42/beecs/params"
 )
 
 // CountPopulation counts the population per developmental stage.

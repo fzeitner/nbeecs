@@ -3,10 +3,10 @@
 //
 // Most important packages:
 //
-//   - [github.com/mlange-42/beecs/comp] -- Components
-//   - [github.com/mlange-42/beecs/sys] -- Systems / sub-models
-//   - [github.com/mlange-42/beecs/params] -- Model parameters
-//   - [github.com/mlange-42/beecs/globals] -- Global state variables
+//   - [github.com/fzeitner/nbeecs/comp] -- Components
+//   - [github.com/fzeitner/nbeecs/sys] -- Systems / sub-models
+//   - [github.com/fzeitner/nbeecs/params] -- Model parameters
+//   - [github.com/fzeitner/nbeecs/globals] -- Global state variables
 //
 // [BEEHAVE]: https://beehave-model.net
 // [Go]: https://go.dev

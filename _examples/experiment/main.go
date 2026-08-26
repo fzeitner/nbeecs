@@ -10,12 +10,12 @@ import (
 	"log"
 	"math/rand/v2"
 
+	"github.com/fzeitner/nbeecs/experiment"
+	"github.com/fzeitner/nbeecs/model"
+	"github.com/fzeitner/nbeecs/obs"
+	"github.com/fzeitner/nbeecs/params"
 	"github.com/mlange-42/ark-tools/app"
 	"github.com/mlange-42/ark-tools/reporter"
-	"github.com/mlange-42/beecs/experiment"
-	"github.com/mlange-42/beecs/model"
-	"github.com/mlange-42/beecs/obs"
-	"github.com/mlange-42/beecs/params"
 )
 
 func main() {

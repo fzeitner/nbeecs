@@ -3,9 +3,9 @@ package obs
 import (
 	"fmt"
 
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/globals"
-	"github.com/mlange-42/beecs/params"
 )
 
 // Stores is a row observer for the current honey and pollen stores.

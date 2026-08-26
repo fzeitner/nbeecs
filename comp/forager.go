@@ -1,8 +1,8 @@
 package comp
 
 import (
+	"github.com/fzeitner/nbeecs/enum/activity"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/enum/activity"
 )
 
 // Milage component for forager squadrons.

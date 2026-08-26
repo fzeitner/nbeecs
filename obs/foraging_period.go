@@ -1,8 +1,8 @@
 package obs
 
 import (
+	"github.com/fzeitner/nbeecs/globals"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/globals"
 )
 
 // ForagingPeriod is a row observer for the foraging period of the current day, in hours.

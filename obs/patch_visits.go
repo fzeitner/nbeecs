@@ -3,8 +3,8 @@ package obs
 import (
 	"fmt"
 
+	"github.com/fzeitner/nbeecs/comp"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/comp"
 )
 
 // NectarVisits is a row observer for the number of nectar visits of all patches.

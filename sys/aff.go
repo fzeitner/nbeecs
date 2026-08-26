@@ -1,10 +1,10 @@
 package sys
 
 import (
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
+	"github.com/fzeitner/nbeecs/util"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/globals"
-	"github.com/mlange-42/beecs/params"
-	"github.com/mlange-42/beecs/util"
 )
 
 // CalcAff calculates the age of first foraging,

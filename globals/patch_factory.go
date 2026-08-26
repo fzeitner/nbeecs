@@ -3,8 +3,9 @@ package globals
 import (
 	"math"
 
+	"github.com/fzeitner/nbeecs/comp"
+
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/comp"
 )
 
 // PatchFactory is a helper resource for creating flower patch entities.

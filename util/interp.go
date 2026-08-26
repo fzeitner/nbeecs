@@ -3,7 +3,7 @@ package util
 import (
 	"fmt"
 
-	"github.com/mlange-42/beecs/enum/interp"
+	"github.com/fzeitner/nbeecs/enum/interp"
 )
 
 // Interpolate the given data using an [interp.Interpolation].

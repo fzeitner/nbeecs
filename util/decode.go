@@ -6,7 +6,7 @@ import (
 	"os"
 	"strings"
 
-	"github.com/mlange-42/beecs/comp"
+	"github.com/fzeitner/nbeecs/comp"
 )
 
 // PatchesFromFile reads patch configurations from a JSON file.

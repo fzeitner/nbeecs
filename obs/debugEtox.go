@@ -1,8 +1,8 @@
 package obs
 
 import (
+	"github.com/fzeitner/nbeecs/globals"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/globals"
 )
 
 // Debug is a row observer for several colony structure variables,

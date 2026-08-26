@@ -5,10 +5,10 @@ package sys
 import (
 	"math"
 
+	"github.com/fzeitner/nbeecs/comp"
+	"github.com/fzeitner/nbeecs/params"
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/comp"
-	"github.com/mlange-42/beecs/params"
 )
 
 // PPPApplication calculates concentrations inside of nectar and pollen as well as contact exposure for any available patch.

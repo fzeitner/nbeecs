@@ -1,8 +1,8 @@
 package obs
 
 import (
+	"github.com/fzeitner/nbeecs/globals"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/globals"
 )
 
 // ForagingStats is a table observer for foraging activity over the day.

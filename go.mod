@@ -1,4 +1,4 @@
-module github.com/mlange-42/beecs
+module github.com/fzeitner/nbeecs
 
 go 1.24.0
 

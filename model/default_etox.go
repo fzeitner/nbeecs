@@ -1,11 +1,11 @@
 package model
 
 import (
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
+	"github.com/fzeitner/nbeecs/sys"
 	"github.com/mlange-42/ark-tools/app"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/globals"
-	"github.com/mlange-42/beecs/params"
-	"github.com/mlange-42/beecs/sys"
 )
 
 // DefaultEtox sets up the default beecs_ecotox model with the standard sub-models.

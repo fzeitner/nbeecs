@@ -1,6 +1,6 @@
 package comp
 
-import "github.com/mlange-42/beecs/enum/interp"
+import "github.com/fzeitner/nbeecs/enum/interp"
 
 // PatchConfig for initialization of flower patches.
 // Not used as a component directly!

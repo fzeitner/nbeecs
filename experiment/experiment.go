@@ -3,8 +3,8 @@ package experiment
 import (
 	"math/rand/v2"
 
+	"github.com/fzeitner/nbeecs/model"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/model"
 )
 
 // Experiment definition.

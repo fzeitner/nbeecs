@@ -6,9 +6,9 @@ import (
 	"math/rand/v2"
 	"os"
 
+	"github.com/fzeitner/nbeecs/comp"
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
-	"github.com/mlange-42/beecs/comp"
 )
 
 // Params is an interface for parameter sets.

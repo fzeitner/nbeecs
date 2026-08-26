@@ -4,8 +4,8 @@ import (
 	"reflect"
 	"testing"
 
-	"github.com/mlange-42/beecs/params"
-	"github.com/mlange-42/beecs/registry"
+	"github.com/fzeitner/nbeecs/params"
+	"github.com/fzeitner/nbeecs/registry"
 	"github.com/stretchr/testify/assert"
 )
 
