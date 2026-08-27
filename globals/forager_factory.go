@@ -5,6 +5,7 @@ import (
 
 	"github.com/fzeitner/nbeecs/comp"
 	"github.com/fzeitner/nbeecs/enum/activity"
+
 	"github.com/mlange-42/ark/ecs"
 )
 
@@ -22,10 +23,11 @@ func NewForagerFactory(world *ecs.World) ForagerFactory {
 
 // CreateSquadrons creates the given number of squadrons with the given day of birth
 // (usually the current model tick).
-func (f *ForagerFactory) CreateSquadrons(count int, dayOfBirth int) {
+func (f *ForagerFactory) CreateSquadrons(count int, dayOfBirth int, Winterbee bool) {
 	f.builder.NewBatchFn(count, func(entity ecs.Entity, act *comp.Activity, _ *comp.KnownPatch, age *comp.Age, _ *comp.Milage, _ *comp.NectarLoad) {
 		age.DayOfBirth = dayOfBirth
 		act.Current = activity.Resting
+		act.Winterbee = Winterbee
 	})
 }
 

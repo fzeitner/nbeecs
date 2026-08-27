@@ -7,6 +7,7 @@ import (
 	"github.com/fzeitner/nbeecs/comp"
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
@@ -53,7 +54,7 @@ func TestMortalityForagers(t *testing.T) {
 	mort := MortalityForagers{}
 	mort.Initialize(world)
 
-	fac.CreateSquadrons(100, -100)
+	fac.CreateSquadrons(100, -100, false)
 
 	mort.Update(world)
 

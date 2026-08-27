@@ -2,6 +2,7 @@ package comp
 
 import (
 	"github.com/fzeitner/nbeecs/enum/activity"
+
 	"github.com/mlange-42/ark/ecs"
 )
 
@@ -20,6 +21,9 @@ type Age struct {
 type Activity struct {
 	Current       activity.ForagerActivity // Current activity.
 	PollenForager bool                     // Whether it is currently foraging for pollen.
+
+	Winterbee bool // Whether it acts as a winterbee --> they can forage and nurse at the same time.
+	Reverted  bool // Whether it has been reverted to act as a nurse bee.
 }
 
 // KnownPatch component for forager squadrons.

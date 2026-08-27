@@ -10,6 +10,7 @@ import (
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
 	"github.com/fzeitner/nbeecs/util"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 	"gonum.org/v1/gonum/stat/distuv"
@@ -26,6 +27,7 @@ type Foraging struct {
 	danceParams        *params.Dance
 	energyParams       *params.EnergyContent
 	storeParams        *params.Stores
+	nursingParams      *params.Nursing
 
 	foragePeriod  *globals.ForagingPeriod
 	stores        *globals.Stores
@@ -70,6 +72,7 @@ func (s *Foraging) Initialize(w *ecs.World) {
 	s.danceParams = ecs.GetResource[params.Dance](w)
 	s.energyParams = ecs.GetResource[params.EnergyContent](w)
 	s.storeParams = ecs.GetResource[params.Stores](w)
+	s.nursingParams = ecs.GetResource[params.Nursing](w)
 
 	s.foragingStats = ecs.GetResource[globals.ForagingStats](w)
 	s.foragePeriod = ecs.GetResource[globals.ForagingPeriod](w)
@@ -126,7 +129,6 @@ func (s *Foraging) Update(w *ecs.World) {
 	}
 
 	// TODO: Lazy winter bees.
-
 	round := 0
 	totalDuration := 0.0
 	for {
@@ -149,6 +151,9 @@ func (s *Foraging) Update(w *ecs.World) {
 	query = s.foragerFilter.Query()
 	for query.Next() {
 		act, _, _ := query.Get()
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
 		act.Current = activity.Resting
 	}
 }
@@ -157,9 +162,32 @@ func (s *Foraging) Finalize(w *ecs.World) {}
 
 func (s *Foraging) newForagers(w *ecs.World) {
 	if s.newCohorts.Foragers > 0 {
-		s.factory.CreateSquadrons(s.newCohorts.Foragers, int(s.time.Tick)-s.aff.Aff)
+		if !s.nursingParams.Winterbees {
+			s.factory.CreateSquadrons(s.newCohorts.Foragers, int(s.time.Tick)-s.aff.Aff, false)
+		} else {
+			year := int((s.time.Tick) / 365)
+			DayOfBirth := int(s.time.Tick) - s.aff.Aff
+			winterbee := false
+
+			for i := 0; i < s.newCohorts.Foragers; i++ {
+				if DayOfBirth >= 205+year*365 && DayOfBirth < 265+year*365 { // original BEEHAVE assumes starting foragers (=winter bees) are aged 100 - 160 days already; Aff = adult time before foraging
+					if s.rng.Float64() <= (1./60.)*float64(DayOfBirth-204+year*365) { // assume linear increase in likelihood to turn into winterbees
+						winterbee = true
+					} else {
+						winterbee = false
+					}
+				} else if DayOfBirth >= 265+year*365 { // original BEEHAVE assumes starting foragers are aged 100 - 160 days already!; this is just an estimate though, it would make a lot more sense to couple this to pop dynamic and nectar/pollen influxes
+					winterbee = true
+					// aligns with literature assuming eggs from august - september start turning into winterbees (21 days for theses eggs to turn into IHbees + some more to turn into foragers --> roughly start of october)
+					// there should eventually be a system introduced to actually differentiate between winterbees and summeerbees properly (mortalities, food demands, chance from egg onwards to turn into 1 of the 2, ...)
+				} else {
+					winterbee = false
+				}
+				s.factory.CreateSquadrons(1, DayOfBirth, winterbee)
+			}
+		}
+		s.newCohorts.Foragers = 0
 	}
-	s.newCohorts.Foragers = 0
 }
 
 func (s *Foraging) calcForagingProb() float64 {
@@ -233,6 +261,9 @@ func (s *Foraging) decisions(w *ecs.World, probForage, probCollectPollen float64
 	query := s.foragerFilter.Query()
 	for query.Next() {
 		act, patch, milage := query.Get()
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
 
 		if act.Current != activity.Recruited {
 			act.PollenForager = s.rng.Float64() < probCollectPollen
@@ -321,6 +352,10 @@ func (s *Foraging) searching(w *ecs.World) {
 	activityQuery := s.activityFilter.Query()
 	for activityQuery.Next() {
 		act := activityQuery.Get()
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
+
 		if act.Current == activity.Searching {
 			s.searches = append(s.searches, activityQuery.Entity())
 		} else if act.Current == activity.Recruited {
@@ -419,6 +454,10 @@ func (s *Foraging) collecting(w *ecs.World) {
 	for foragerQuery.Next() {
 		act, patch, milage, load := foragerQuery.Get()
 
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
+
 		if act.Current == activity.Experienced {
 			if act.PollenForager {
 				if patch.Pollen.IsZero() {
@@ -476,6 +515,10 @@ func (s *Foraging) flightCost(w *ecs.World) (duration float64, foragers int) {
 	for query.Next() {
 		act, patch, milage := query.Get()
 
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
+
 		if act.Current == activity.Searching {
 			dist := s.forageParams.SearchLength / 1000.0
 			milage.Today += float32(dist)
@@ -512,6 +555,10 @@ func (s *Foraging) mortality(w *ecs.World) {
 	for foragerQuery.Next() {
 		act, patch := foragerQuery.Get()
 
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
+
 		if act.Current == activity.Searching {
 			if s.rng.Float64() < 1-math.Pow(1-s.forageParams.MortalityPerSec, searchDuration) {
 				s.toRemove = append(s.toRemove, foragerQuery.Entity())
@@ -539,6 +586,11 @@ func (s *Foraging) dancing(w *ecs.World) {
 	activityQuery := s.activityFilter.Query()
 	for activityQuery.Next() {
 		act := activityQuery.Get()
+
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
+
 		if act.Current == activity.Resting {
 			s.resting = append(s.resting, activityQuery.Entity())
 		} else if act.Current == activity.BringNectar || act.Current == activity.BringPollen {
@@ -639,6 +691,11 @@ func (s *Foraging) unloading(w *ecs.World) {
 	query := s.loadFilter.Query()
 	for query.Next() {
 		act, load := query.Get()
+
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
+
 		if act.Current == activity.BringNectar {
 			s.stores.Honey = math.Min(
 				s.stores.Honey+load.Energy*float64(s.foragerParams.SquadronSize),
@@ -660,6 +717,10 @@ func (s *Foraging) countForagers(w *ecs.World) {
 	query := s.activityFilter.Query()
 	for query.Next() {
 		act := query.Get()
+
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
 
 		switch act.Current {
 		case activity.Lazy:

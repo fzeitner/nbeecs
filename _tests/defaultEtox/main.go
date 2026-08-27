@@ -7,6 +7,7 @@ import (
 	"github.com/fzeitner/nbeecs/model"
 	"github.com/fzeitner/nbeecs/obs"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark-tools/app"
 	"github.com/mlange-42/ark-tools/reporter"
 )
@@ -31,19 +32,36 @@ func main() {
 	start := time.Now()
 
 	for i := 0; i < 100; i++ {
-		run(app, i, &p, &pe)
+		run(app, i, &p)
 	}
-
 	dur := time.Since(start)
+	fmt.Println(dur)
+
+	for i := 0; i < 100; i++ {
+		runEtox(app, i, &p, &pe)
+	}
+	dur = time.Since(start)
 	fmt.Println(dur)
 }
 
-func run(app *app.App, idx int, params params.Params, paramsEtox params.ParamsEtox) {
+func run(app *app.App, idx int, params params.Params) {
+	app = model.Default(params, app)
+
+	app.AddSystem(&reporter.CSV{
+		Observer: &obs.Debug{},
+		File:     fmt.Sprintf("out/beecs-%04d.csv", idx),
+		Sep:      ";",
+	})
+
+	app.Run()
+}
+
+func runEtox(app *app.App, idx int, params params.Params, paramsEtox params.ParamsEtox) {
 	app = model.DefaultEtox(params, paramsEtox, app)
 
 	app.AddSystem(&reporter.CSV{
 		Observer: &obs.DebugEtox{},
-		File:     fmt.Sprintf("out/beecs-%04d.csv", idx),
+		File:     fmt.Sprintf("out/beecsEtox-%04d.csv", idx),
 		Sep:      ";",
 	})
 

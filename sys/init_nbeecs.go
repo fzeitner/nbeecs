@@ -2,12 +2,10 @@ package sys
 
 import (
 	"github.com/fzeitner/nbeecs/comp"
-	"github.com/fzeitner/nbeecs/enum/activity"
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
 	"math/rand/v2"
 
-	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 )
 
@@ -19,9 +17,8 @@ type InitNbeecs struct {
 	nurseParams    *params.NursingRework
 	oldNurseParams *params.Nursing
 
-	foragersFilter *ecs.Filter0
-	actAdder       *ecs.Map1[comp.ActivityEtox]
-	source         rand.Source
+	foragerFilter *ecs.Filter1[comp.Activity]
+	source        rand.Source
 }
 
 func (s *InitNbeecs) Initialize(w *ecs.World) {
@@ -72,23 +69,20 @@ func (s *InitNbeecs) Initialize(w *ecs.World) {
 	statsEtox := globals.PopulationStatsEtox{}
 	ecs.AddResource(w, &statsEtox)
 
-	s.source = rand.New(ecs.GetResource[resource.Rand](w))
-	s.actAdder = s.actAdder.New(w)
-	s.foragersFilter = ecs.NewFilter0(w).With(ecs.C[comp.Age]())
-
-	query := s.foragersFilter.Query()
-	toAdd := []ecs.Entity{}
+	s.foragerFilter = s.foragerFilter.New(w)
+	query := s.foragerFilter.Query()
+	// adds winterbee characteristic here if enabled
 
 	for query.Next() {
-		toAdd = append(toAdd, query.Entity())
-	}
-	// adds winterbee characteristic here if enabled
-	for _, entity := range toAdd {
+		act := query.Get()
 		if s.nurseParams.Winterbees {
-			s.actAdder.Add(entity, &comp.ActivityEtox{Current: activity.Resting, Winterbee: true})
+			act.Winterbee = true
 		} else {
-			s.actAdder.Add(entity, &comp.ActivityEtox{Current: activity.Resting, Winterbee: false})
+			act.Winterbee = false
 		}
+	}
+	if s.nurseParams.Winterbees {
+		s.oldNurseParams.Winterbees = true
 	}
 }
 
