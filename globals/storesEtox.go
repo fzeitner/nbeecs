@@ -9,8 +9,8 @@ type StoragesEtox struct {
 	PPPInHivePollenConc float64 // Concentration of PPP currently in stored pollen [mug/g].
 	EtoxEnergyThermo    float64 // Energy needed for Thermoregulation of hive/brood made global for Etox_consumption purposes.
 
-	EtoxHoneyEnergy        []float64 // Energy in the honey cells [kJ]. Slice from todays uncapped honey cells [0] to capped honey cells [5].
-	EtoxHoneyConcentration []float64 // Average concentration of pesticide in the honey cells [µg/kJ]. Slice from todays uncapped honey cells [0] to capped honey cells [5].
+	EtoxHoneyEnergy        [6]float64 // Energy in the honey cells [kJ]. Slice from todays uncapped honey cells [0] to capped honey cells [5].
+	EtoxHoneyConcentration [6]float64 // Average concentration of pesticide in the honey cells [µg/kJ]. Slice from todays uncapped honey cells [0] to capped honey cells [5].
 
 	Pollenconcbeforeeating float64 // added for bugfixing
 	Nectarconcbeforeeating float64 // added for bugfixing

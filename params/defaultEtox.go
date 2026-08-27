@@ -39,8 +39,8 @@ func DefaultEtox() DefaultParamsEtox {
 
 			RealisticStoch:     false, // Determines whether stochstic death for low numbers of IHbees in one cohort shall be made more realistic by calculating a chance for each bee.
 			ReworkedThermoETOX: false, // Determines whether thermoregulation energy shall be taken in equally by all adult bees (True, new version) or if one cohort/squad shall take it all (false; Netlogo version).
-			Nursebeefix:        true,  // Added by F. Zeitner, not implemented in NetLogo. Determines whether the nurse bee intake from BEEHAVE_ecotox's nursebeefactors shall be added to IHbees instead of dissipating.
-			HSUfix:             true,  // Added by F. Zeitner, not implemented in NetLogo. Determines if the PPP lost to the second call of HSuptake when unloading nectar shall be redirected to IHbees (true) instead of dissipating.
+			Nursebeefix:        true,  // Not implemented in NetLogo. Determines whether the nurse bee intake from BEEHAVE_ecotox's nursebeefactors shall be added to IHbees instead of dissipating.
+			HSUfix:             true,  // Not implemented in NetLogo. Determines if the PPP lost to the second call of HSuptake when unloading nectar shall be redirected to IHbees (true) instead of dissipating.
 
 			PPPname:                "No applications", // Identifier for the PPP used.
 			PPPconcentrationNectar: 990,               // PPP concentration in nectar [mug/kg].
@@ -62,7 +62,7 @@ func DefaultEtox() DefaultParamsEtox {
 			// most of these default values are identical to the fenoxycarb parameters estimated in the suppl. material
 			// of the Preuss et al. (2022); just the ForagerContactLD50 of 0.6 is nowhere to be found. It is, however, the
 			// default value of BEEHAVE_ecotox, therefore it was kept as the default value for this model, too.
-			// it is unclear of these parameters in this combination actually belong to any one substance overall.
+			// It is unclear of these parameters in this combination actually belong to any one substance overall.
 			ForagerOralLD50:  1000., // Lethal oral dose for 50% mortality of foragers [µg/bee].
 			ForagerOralSlope: 100.,  // Slope of the dose-response relationship (forager, oral) [ ].
 			HSuptake:         0.1,   // Uptake of a given percentage of ai in the honey stomach by the forager bees

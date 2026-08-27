@@ -6,6 +6,7 @@ import (
 	"github.com/fzeitner/nbeecs/comp"
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -50,10 +51,7 @@ func (s *InitEtox) Initialize(w *ecs.World) {
 	// initialize ETOX storage globals
 	init := ecs.GetResource[params.InitialStores](w)
 	energyParams := ecs.GetResource[params.EnergyContent](w)
-	storagesEtox := globals.StoragesEtox{
-		EtoxHoneyEnergy:        make([]float64, 6),
-		EtoxHoneyConcentration: make([]float64, 6),
-	}
+	storagesEtox := globals.StoragesEtox{}
 	storagesEtox.EtoxHoneyEnergy[5] = init.Honey * 1000.0 * energyParams.Honey
 	ecs.AddResource(w, &storagesEtox)
 
