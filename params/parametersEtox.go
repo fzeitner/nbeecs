@@ -45,4 +45,8 @@ type PPPToxicity struct {
 
 	NursebeesNectar float64 // Factor describing the filter effect of nurse bees for nectar [ ].
 	NursebeesPollen float64 // Factor describing the filter effect of nurse bees for pollen [ ].
+
+	HPGthreshold float64 // threshold value of PPP necessary in honey to activate the HPG effects
+	PFNexposed   float64 // new ceiling for ProteinFactorNurses in case HPG effects are turned on and the threshold is exceeded}
+	MaxPollenRed float64 // factors to reduce MaxPollenIntake by depending on HPGthresholds; needs to be calibrated
 }

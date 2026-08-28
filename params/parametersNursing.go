@@ -32,9 +32,9 @@ type NursingRework struct {
 	MaxWLTH                float64   // maximum threshold of nurse workload above which ProteinFactorNurses is assumed to be affected and reduced.
 	MinWLTH                float64   // minimum threshold of nurse workload below which ProteinFactorNurses is allowed to recover.
 
-	NewBroodCare bool // switch to turn on new nurse based brood care mechanism (i.e. killing of brood based on nursing capacitys)
-	Winterbees   bool // switch to turn on winterbee mechanism at the start of the simulation.
+	NewNursingLogic bool // switch to turn on new nurse based brood care mechanism (i.e. killing of brood based on nursing capacity) and coupling of workload to PFN
+	Winterbees      bool // switch to turn on winterbee mechanism at the start of the simulation.
 
-	HPGEffects    bool // switch to turn on reduced brood care capabilies from PPP induced reduced HPG activity
-	HPGFoodIntake bool // switch to turn on reduced maximum food intake capability as a PPP induced sublethal effect
+	HPGEffectsPFN bool // switch to turn on reduced brood care capabilies from PPP induced reduced HPG activity
+	HPGIntakeRed  bool // switch to turn on reduced maximum food intake capability as a PPP induced sublethal effect
 }

@@ -61,11 +61,11 @@ func DefaultNbeecs() DefaultParamsNbeecs {
 			MaxWLTH:                1.5,                                          // equals 11.25 mg of pollen per day, which should be a reasonable maximum intake for nurse bees (Rortais et al. 2005, Crailsheim et al. 1992)
 			MinWLTH:                1.0,                                          // 1.0 equals per calculation of NurseWorkload a reasonable mean intake of nurse bees, because NurseWorkload is designed to represent exactly this
 
-			NewBroodCare: true,
-			Winterbees:   true,
+			NewNursingLogic: true,
+			Winterbees:      true,
 
-			HPGEffects:    false,
-			HPGFoodIntake: false,
+			HPGEffectsPFN: false,
+			HPGIntakeRed:  false,
 		},
 	}
 }

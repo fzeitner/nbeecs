@@ -13,6 +13,7 @@ import (
 	"github.com/fzeitner/nbeecs/comp"
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -99,9 +100,9 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 	}
 
 	// get values for some observing/debugging variables
-	s.stores.Pollenconcbeforeeating = s.stores.PPPInHivePollenConc // used in debugging and as a helpful metric
+	s.stores.Pollenconcbeforeeating = s.stores.PPPInHivePollenConc // used in debugging and as an observing metric
 
-	s.stores.Nectarconcbeforeeating = 0 // used in debugging and as a helpful metric
+	s.stores.Nectarconcbeforeeating = 0 // used in debugging and as an observing metric
 	for i := range s.stores.EtoxHoneyEnergy {
 		if s.stores.EtoxHoneyEnergy[i] > 0 {
 			s.stores.Nectarconcbeforeeating = s.stores.EtoxHoneyConcentration[i]
@@ -115,8 +116,6 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 		s.foragerShuffle = append(s.foragerShuffle, forquery.Entity())
 	}
 	s.rng.Shuffle(len(s.foragerShuffle), func(i, j int) { s.foragerShuffle[i], s.foragerShuffle[j] = s.foragerShuffle[j], s.foragerShuffle[i] })
-	forcount := len(s.foragerShuffle) * 100
-
 	for _, e := range s.foragerShuffle {
 		ppp := s.foragerExpoMapper.Get(e)
 		ppp.OralDose += s.stores.PPPInHivePollenConc * s.needsPollen.Worker * 0.001
@@ -142,11 +141,6 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 	s.etoxStats.CumDoseIHBees, c, h, p, num = s.CalcDosePerCohort(w, s.inHive.Workers, s.inHiveEtox.WorkerCohortDose, s.stores.EtoxEnergyThermo, workerbaselineneed, s.needsPollen.Worker, float64(1), float64(1))
 	s.stores.EtoxEnergyThermo = 0.
 	currentIHbees := num
-	if s.pop.WorkersInHive > 0 && s.etoxStats.CumDoseIHBees > 0. {
-		s.etoxStats.MeanDoseIHBees = s.etoxStats.CumDoseIHBees / float64(currentIHbees)
-	} else {
-		s.etoxStats.MeanDoseIHBees = 0.
-	}
 	s.etoxStats.NumberIHbeeCohorts = c
 
 	consumed_honey += h
@@ -182,10 +176,13 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 	if s.pop.WorkersInHive > 0 {
 		s.etoxStats.CumDoseNurses = s.etoxStats.CumDoseIHBees + s.etoxStats.PPPNursebees
 		s.etoxStats.MeanDoseNurses = s.etoxStats.CumDoseNurses / float64(currentIHbees)
+		s.etoxStats.MeanDoseIHBees = s.etoxStats.CumDoseNurses / float64(currentIHbees)
 	} else {
 		s.etoxStats.CumDoseNurses = 0.
 		s.etoxStats.MeanDoseNurses = 0.
+		s.etoxStats.MeanDoseIHBees = 0.
 	}
+
 	s.pppFate.PPPNurses += s.etoxStats.PPPNursebees // this is the intake from Nursebeefactors of the old model version
 	if s.etox.Nursebeefix && s.pop.WorkersInHive != 0 {
 		s.addNurseExptoIHbees(w, s.etoxStats.PPPNursebees, float64(currentIHbees), s.inHive.Workers, s.inHiveEtox.WorkerCohortDose)
@@ -207,8 +204,6 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 		s.DegradeHoney(w)
 	}
 
-	// leftovers from debugging
-	_ = s.pop.DroneLarvae + s.pop.DronesInHive + s.pop.WorkerLarvae + s.pop.WorkersForagers + s.pop.WorkersInHive + forcount
 	// checkpoint for bugfixing honey consumption in etox
 	if math.Round(consumed_honey-(s.cons.HoneyDaily*0.001*s.energyParams.Honey)) != 0 || math.Round(consumed_pollen/1000.0-s.cons.PollenDaily) != 0 {
 		panic("Fatal error in honey store dose calculations, model output will be wrong!")
