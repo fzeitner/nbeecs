@@ -116,6 +116,7 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 		s.foragerShuffle = append(s.foragerShuffle, forquery.Entity())
 	}
 	s.rng.Shuffle(len(s.foragerShuffle), func(i, j int) { s.foragerShuffle[i], s.foragerShuffle[j] = s.foragerShuffle[j], s.foragerShuffle[i] })
+
 	for _, e := range s.foragerShuffle {
 		ppp := s.foragerExpoMapper.Get(e)
 		ppp.OralDose += s.stores.PPPInHivePollenConc * s.needsPollen.Worker * 0.001
@@ -345,7 +346,6 @@ func (s *EtoxStorages) ShiftHoney(w *ecs.World) {
 		math.Round((sumEtoxStores))*0.999 > math.Round(s.beecsStores.Honey) {
 		panic("Fatal error in honey store dose calculations, model output will be wrong!") // should debug why this triggers sometimes on very long simulation runs through small differences once there is time
 	}
-
 }
 
 func (s *EtoxStorages) Finalize(w *ecs.World) {}
