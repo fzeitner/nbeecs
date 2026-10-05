@@ -1,3 +1,17 @@
+"""
+Quantile Plot Generation for Simulation Results Comparison
+
+This module provides functionality to generate comparative plots of quantile
+statistics from two different simulation model outputs. It creates time series
+plots showing median values with confidence intervals for each measured variable,
+allowing visual comparison between two simulation approaches.
+
+The module is useful for comparing output from different simulation implementations
+or validating one implementation against another.
+"""
+
+
+
 from os import path
 
 import matplotlib.pyplot as plt
@@ -5,6 +19,27 @@ import pandas as pd
 
 
 def plot_quantiles(netlogo_file, beecs_file, out_dir, format):
+    """
+    Generate quantile comparison plots for all variables in simulation results.
+
+    This function reads quantile statistics from two different simulation outputs
+    and creates comparison plots for each measured variable. Each plot shows the
+    median (Q50) with a shaded region representing the 90% confidence interval
+    (Q5 to Q95).
+
+    Parameters
+    ----------
+    netlogo_file : str
+        Path to CSV file containing quantile statistics from the first simulation
+        model (typically named after an alternative simulation framework).
+    beecs_file : str
+        Path to CSV file containing quantile statistics from the second simulation
+        model (the primary simulation framework).
+    out_dir : str
+        Directory where generated plot images will be saved.
+    format : str
+        Image file format for the output plots (e.g., 'png', 'svg', 'pdf').
+    """
     data_beehave = pd.read_csv(netlogo_file, delimiter=";")
     data_beecs = pd.read_csv(beecs_file, delimiter=";")
 
@@ -31,6 +66,26 @@ def plot_quantiles(netlogo_file, beecs_file, out_dir, format):
 
 
 def plot_column(data_beehave, data_beecs, column, quantiles, image_file):
+    """
+    Create a comparison plot for a single variable from two simulation models.
+
+    This function generates a time series plot comparing the quantile statistics
+    of a single variable from two different simulation outputs. The plot shows
+    median values with 90% confidence intervals.
+
+    Parameters
+    ----------
+    data_beehave : pandas.DataFrame
+        DataFrame containing quantile statistics from the first simulation model.
+    data_beecs : pandas.DataFrame
+        DataFrame containing quantile statistics from the second simulation model.
+    column : str
+        Name of the variable to plot (without quantile suffix).
+    quantiles : list of tuple
+        List of (quantile_name, percentile) tuples defining available quantiles.
+    image_file : str
+        Path where the generated plot image will be saved.
+    """
     median_col = quantiles[len(quantiles) // 2][0]
 
     fig, ax = plt.subplots(figsize=(10, 4))

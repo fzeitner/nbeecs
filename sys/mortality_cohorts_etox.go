@@ -1,3 +1,42 @@
+// MortalityCohortsEtox implements cohort-based pesticide mortality for in-hive bees.
+//
+// This system applies pesticide-induced mortality to larval and adult in-hive
+// cohorts using dose-response relationships that mirror BEEHAVE_ecotox behavior.
+//
+// Dose-Response Model:
+//   - Logistic dose-response function based on accumulated cohort doses
+//   - Slope parameter controls steepness of mortality curve
+//   - LD50 parameter defines 50% lethal dose for the pesticide
+//   - Separate parameters for larvae and adult stages
+//
+// Mortality Calculation:
+//
+//	mortality = cohort_size × (1 - 1/(1 + (dose/LD50)^slope))
+//
+// Numerical Safety Mechanisms:
+//   - 99% cap on mortality fraction to prevent unrealistic survival
+//   - Prevents "single digit survivor" artifacts in lethal exposures
+//   - Matches BEEHAVE_ecotox behavioral patterns
+//
+// Stochastic Option:
+//   - Realistic Stochastic mode for small cohorts (<100 individuals)
+//   - Individual-based survival determination for small groups
+//   - Improves biological realism for low-population scenarios
+//   - Default deterministic mode for computational efficiency
+//
+// Affected Populations:
+//   - Worker larvae: oral exposure from contaminated food
+//   - Drone larvae: oral exposure from contaminated food
+//   - Worker in-hive adults: oral exposure from contaminated food
+//   - Drone in-hive adults: oral exposure from contaminated food
+//
+// Dose Reset Cycle:
+//   - Daily doses reset after mortality application
+//   - Only previous day's consumption affects current mortality
+//   - Temporal separation of dose accumulation and mortality
+//
+// Parameter Note: LD50 values are typically expressed in µg/bee for
+// realistic toxicological parameters and dose measurements.
 package sys
 
 import (
@@ -7,6 +46,7 @@ import (
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
 	"github.com/fzeitner/nbeecs/util"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 )

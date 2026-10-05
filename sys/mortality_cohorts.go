@@ -6,6 +6,7 @@ import (
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
 	"github.com/fzeitner/nbeecs/util"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 	"gonum.org/v1/gonum/stat/distuv"
@@ -13,6 +14,16 @@ import (
 
 // MortalityCohorts applies background mortality to all cohort-based development stages
 // (i.e. all except foragers).
+//
+// This system handles mortality for all colony members except foragers, which are
+// managed separately. It applies daily background mortality rates to:
+// - Worker and drone eggs
+// - Worker and drone larvae
+// - Worker and drone pupae
+// - Worker and drone in-hive bees
+//
+// Mortality is applied stochastically using a Poisson distribution to maintain
+// realistic death rates while avoiding deterministic population changes.
 type MortalityCohorts struct {
 	workerMort *params.WorkerMortality
 	droneMort  *params.DroneMortality

@@ -1,3 +1,30 @@
+// InitEtox initializes environmental toxicology systems for pesticide effect simulations.
+//
+// This system sets up the comprehensive ecotoxicological framework that enables
+// study of pesticide impacts on colony health through multiple exposure pathways.
+//
+// Exposure Tracking:
+//   - Larval dose tracking by age cohort (workers and drones)
+//   - In-hive bee dose tracking by age cohort
+//   - Storage contamination tracking over time
+//   - PPP fate tracking for simulation statistics and mass balance
+//
+// Entity Component Addition:
+//   - Forager exposure components (oral and contact dosing)
+//   - Forager etox load components (cumulative body burden)
+//   - Patch pesticide property components (concentration tracking)
+//   - Patch resource etox components (residue management)
+//
+// Cohort-Specific Tracking:
+//   - Worker larvae: dose tracking by larval development day
+//   - Drone larvae: dose tracking by larval development day
+//   - In-hive workers: dose tracking by adult age bracket
+//   - In-hive drones: dose tracking by adult age bracket
+//
+// Random Value Generation:
+//   - Individual random thresholds for variation in pesticide susceptibility
+//   - Supports stochastic mortality modeling in effect systems
+//   - Enables individual variation in dose-response relationships
 package sys
 
 import (

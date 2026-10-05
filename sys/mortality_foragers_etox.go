@@ -1,3 +1,33 @@
+// MortalityForagersEtox implements individual forager pesticide mortality with dual exposure pathways.
+//
+// This system applies pesticide mortality to individual forager squadrons using
+// dose-response relationships and individual susceptibility variation.
+//
+// Dual Exposure Pathways:
+//   - Oral Exposure: PPP residues consumed in contaminated nectar and pollen
+//   - Contact Exposure: Direct pesticide contact during foraging activities
+//   - Combined effects can lead to higher overall mortality
+//
+// Individual Susceptibility:
+//   - Each forager squadron has unique oral survival threshold (randomly assigned)
+//   - Each forager squadron has unique contact survival threshold (randomly assigned)
+//   - Simulation of individual variation in pesticide susceptibility
+//
+// Dose-Response Models:
+//   - Oral: logistic function with forager oral slope and LD50
+//   - Contact: logistic function with forager contact slope and LD50
+//   - Separate pathways to account for different toxicity mechanisms
+//
+// Temporal Exposure Cycle:
+//   - Foraging exposure accumulates on the day of foraging
+//   - Food consumption exposure occurs the following day
+//   - Doses reset before new food exposure prevents double counting
+//   - Order: Foraging -> Mortality (resets doses afterwards) -> Consumption (dose addition only relevant on next day)
+//
+// Exposure Thresholds:
+//   - Minimal dose threshold (1e-20 µg/bee) prevents spurious mortality
+//   - Upper limit (LD50 × 1e5) prevents calculation issues for extreme doses
+//   - Prevents numerical instabilities in extreme exposure scenarios
 package sys
 
 import (
@@ -6,6 +36,7 @@ import (
 	"github.com/fzeitner/nbeecs/comp"
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 )

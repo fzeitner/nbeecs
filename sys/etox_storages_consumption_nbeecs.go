@@ -1,3 +1,34 @@
+// EtoxStoragesNbeecs manages compartmentalized pesticide storage and exposure calculation for colony members
+// in the nurse bee centred (nbeecs) model version.
+//
+// This system implements classic BEEHAVE_ecotox exposure modeling with:
+// - Age-structured honey storage with temporal compartmentalization (6 age classes)
+// - Cohort-based dose calculation for in-hive bees, larvae, and drones
+// - Individual-level dose tracking for foragers
+// - Nurse bee exposure and filtering effects
+// - PPP fate tracking through the colony food chain
+//
+// Honey Storage Model:
+// The system implements honey metabolism where nectar concentration changes as honey
+// ages and is redistributed throughout the colony. Honey is managed in 6 age classes (0-5 days),
+// with fresh nectar each day and progressive redistribution to capped stores.
+//
+// Exposure Calculation:
+// - Foragers: Individual oral doses from pollen consumption and honey feeding
+// - In-hive bees: Mean cohort doses with optional nurse bee filtering
+// - Larvae: Cohort-based doses with nurse bee pre-processing factors
+// - Drones: Cohort-based doses similar to in-hive adults
+//
+// Supported Features:
+//   - Honey degradation following first-order kinetics (DT50)
+//   - rudimentary nurse bee exposure calculation (Nursebeefix)
+//   - Thermoregulation energy allocation
+//   - Supply/demand verification with error checking
+//   - Randomized cohort processing order
+//
+// Differences to the default BEEHAVE_ecotox version of this submodel are implemented strictly to
+// ensure that the changes to the nurse bee centred consumption submodel are reflected in oral
+// dose calculations.
 package sys
 
 // regulates compartimentalized storages of the _ecotox addition

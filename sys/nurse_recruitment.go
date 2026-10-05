@@ -1,3 +1,35 @@
+// NurseRecruitment manages nurse bee population dynamics and age-based task allocation.
+//
+// This system implements flexible nurse bee recruitment strategies that
+// can adapt to colony conditions by adjusting age boundaries for nursing activities
+// and potentially reverting foragers back to nursing duties during critical shortages.
+//
+// Recruitment Mechanisms:
+//   - Age-based nurse allocation: specific age cohorts assigned to nursing duties
+//   - Dynamic age boundaries: nurse age range adjusts based on colony needs
+//   - Emergency reversion: foragers can revert to nurses during acute shortages
+//   - Winter bee management: pause the adjustments when nurse bee caste is primarily made up of winter bees
+//
+// Key Decision Metrics:
+//   - Nurse fraction: proportion of total adult bees performing nursing
+//   - Minimum nurse threshold: minimum nurse count required for colony viability
+//   - Colony size: total adult population for proportion calculations
+//   - Activity status: tracks normal nurse bees, winter bees, and reverted foragers
+//
+// Age Adjustment Logic:
+//   - Increases nurse age range when nurses are insufficient
+//   - Decreases nurse age range when nurses are plentiful (based on consumption metrics of previous day)
+//   - Emergency expansion when nurse fraction drops below 10% or currently below minimum plausiblity
+//   - Annual reset of age boundaries on day of year 0
+//   - Clamp values between 5 (minimum nurse age) and AFF-1 (-> max nurse age potentially bounded by AFF) to ensure valid age range
+//
+// Forager Reversion:
+//   - Youngest foragers prioritized for reversion when possible
+//   - Reverted foragers can maintain temporary nurse status for extended periods, but are reverted before new nurse bees are recruited
+//   - Maximum AFF can be temporarily increased to include more in-hive bees
+//
+// This system provides robust colony resilience to stress events (pesticide mortality,
+// resource shortages) by maintaining adequate nurse bee populations for critical brood care.
 package sys
 
 import (
@@ -10,8 +42,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// this subsystem calculates the current amount of nurses and decides if the nursing age needs to be adjusted or if some foragers need to revert to nurses
-
+// NurseRecruitment manages nurse bee population dynamics and task allocation.
 type NurseRecruitment struct {
 	oldNurseParams *params.Nursing
 	NurseParams    *params.NursingRework

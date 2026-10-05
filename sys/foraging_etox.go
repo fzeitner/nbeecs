@@ -1,3 +1,18 @@
+// ForagingEtox performs the complete foraging process of each day analogously to BEEHAVE_ecotox.
+// It potentially performs multiple foraging rounds per day.
+//
+// This system implements a foraging simulation that models:
+// - Forager recruitment and initialization
+// - Resource discovery and patch selection
+// - Dance communication and recruitment
+// - Nectar and pollen collection
+// - Energy expenditure and mortality during foraging
+// - Food unloading into hive stores
+// - Pickup of pesticides from flower patches
+// - immediate mortality from overspray (if enabled)
+//
+// Each foraging round includes: patch updates, forager decisions, searching,
+// collecting, flight costs, mortality, dancing, unloading, and counting.
 package sys
 
 import (
@@ -16,8 +31,6 @@ import (
 	"gonum.org/v1/gonum/stat/distuv"
 )
 
-// Foraging performs the complete foraging process of each day.
-// It potentially performs multiple foraging rounds per day.
 type ForagingEtox struct {
 	rng  *rand.Rand
 	time *resource.Tick
@@ -29,6 +42,7 @@ type ForagingEtox struct {
 	energyParams       *params.EnergyContent
 	storeParams        *params.Stores
 	nursingParams      *params.Nursing
+	init               *params.InitialPopulation
 
 	etox  *params.PPPApplication
 	toxic *params.PPPToxicity
@@ -86,6 +100,7 @@ func (s *ForagingEtox) Initialize(w *ecs.World) {
 	s.energyParams = ecs.GetResource[params.EnergyContent](w)
 	s.storeParams = ecs.GetResource[params.Stores](w)
 	s.nursingParams = ecs.GetResource[params.Nursing](w)
+	s.init = ecs.GetResource[params.InitialPopulation](w)
 
 	s.etox = ecs.GetResource[params.PPPApplication](w)
 	s.toxic = ecs.GetResource[params.PPPToxicity](w)
@@ -190,6 +205,9 @@ func (s *ForagingEtox) Update(w *ecs.World) {
 
 func (s *ForagingEtox) Finalize(w *ecs.World) {}
 
+// newForagers creates new forager squadrons from in-hive bees that have reached
+// the age of first foraging. Handles both regular foragers and winter bees,
+// which have different characteristics based on birth season.
 func (s *ForagingEtox) newForagers(w *ecs.World) {
 	if s.newCohorts.Foragers > 0 {
 		if !s.nursingParams.Winterbees {
@@ -200,13 +218,13 @@ func (s *ForagingEtox) newForagers(w *ecs.World) {
 			winterbee := false
 
 			for i := 0; i < s.newCohorts.Foragers; i++ {
-				if DayOfBirth >= 205+year*365 && DayOfBirth < 265+year*365 { // original BEEHAVE assumes starting foragers (=winter bees) are aged 100 - 160 days already; Aff = adult time before foraging
-					if s.rng.Float64() <= (1./60.)*float64(DayOfBirth-204+year*365) { // assume linear increase in likelihood to turn into winterbees
+				if DayOfBirth >= 365-s.init.MaxAge+year*365 && DayOfBirth < 365-s.init.MinAge+year*365 { // original BEEHAVE assumes starting foragers (=winter bees) are aged 100 - 160 days already; Aff = adult time before foraging
+					if s.rng.Float64() <= (1./float64(s.init.MaxAge-s.init.MinAge))*float64(DayOfBirth-(365-(s.init.MaxAge+1))+year*365) { // assume linear increase in likelihood to turn into winterbees
 						winterbee = true
 					} else {
 						winterbee = false
 					}
-				} else if DayOfBirth >= 265+year*365 { // original BEEHAVE assumes starting foragers are aged 100 - 160 days already!; this is just an estimate though, it would make a lot more sense to couple this to pop dynamic and nectar/pollen influxes
+				} else if DayOfBirth >= 365-s.init.MinAge+year*365 { // original BEEHAVE assumes starting foragers are aged 100 - 160 days already!; this is just an estimate though, it would make a lot more sense to couple this to pop dynamic and nectar/pollen influxes
 					winterbee = true
 					// aligns with literature assuming eggs from august - september start turning into winterbees (21 days for theses eggs to turn into IHbees + some more to turn into foragers --> roughly start of october)
 					// there should eventually be a system introduced to actually differentiate between winterbees and summeerbees properly (mortalities, food demands, chance from egg onwards to turn into 1 of the 2, ...)
@@ -231,6 +249,8 @@ func (s *ForagingEtox) newForagers(w *ecs.World) {
 	s.toAdd = s.toAdd[:0]
 }
 
+// calcForagingProb calculates the probability that resting foragers will begin
+// foraging based on hive stores. Higher foraging probability when stores are low.
 func (s *ForagingEtox) calcForagingProb() float64 {
 	if s.stores.Pollen/s.stores.IdealPollen > 0.5 && s.stores.Honey/s.stores.DecentHoney > 1 {
 		return 0
@@ -245,6 +265,8 @@ func (s *ForagingEtox) calcForagingProb() float64 {
 	return prob
 }
 
+// foragingRound executes a single complete foraging round, coordinating all
+// the subprocesses that happen during one foraging cycle.
 func (s *ForagingEtox) foragingRound(w *ecs.World, forageProb float64) (duration float64, foragers int) {
 	probCollectPollen := (1.0 - s.stores.Pollen/s.stores.IdealPollen) * s.danceParams.MaxProportionPollenForagers
 
@@ -264,6 +286,8 @@ func (s *ForagingEtox) foragingRound(w *ecs.World, forageProb float64) (duration
 	return
 }
 
+// updatePatches recalculates patch characteristics including handling times,
+// energy efficiency, trip durations, mortality rates.
 func (s *ForagingEtox) updatePatches(w *ecs.World) {
 	query := s.patchUpdateFilter.Query()
 	for query.Next() {
@@ -298,6 +322,8 @@ func (s *ForagingEtox) updatePatches(w *ecs.World) {
 	}
 }
 
+// decisions makes individual forager decisions about whether to forage, which
+// resources to collect, and whether to continue foraging or rest.
 func (s *ForagingEtox) decisions(w *ecs.World, probForage, probCollectPollen float64) {
 	query := s.foragerFilter.Query()
 	for query.Next() {
@@ -364,6 +390,8 @@ func (s *ForagingEtox) decisions(w *ecs.World, probForage, probCollectPollen flo
 	}
 }
 
+// searching handles foragers searching for new food sources, including both
+// initial searchers and recruits responding to dances.
 func (s *ForagingEtox) searching(w *ecs.World) {
 	cumProb := 0.0
 	nonDetectionProb := 1.0
@@ -491,6 +519,8 @@ func (s *ForagingEtox) searching(w *ecs.World) {
 	s.recruits = s.recruits[:0]
 }
 
+// collecting handles experienced foragers collecting resources from known patches
+// and calculating their trip distances and mileage as well as PPP doses.
 func (s *ForagingEtox) collecting(w *ecs.World) {
 	sz := float64(s.foragerParams.SquadronSize)
 
@@ -601,6 +631,8 @@ func (s *ForagingEtox) collecting(w *ecs.World) {
 	s.foragerShuffle = s.foragerShuffle[:0]
 }
 
+// flightCost calculates energy expenditure and time costs of all foraging
+// activities for the current round, deducting honey from stores.
 func (s *ForagingEtox) flightCost(w *ecs.World) (duration float64, foragers int) {
 	duration = 0.0
 	foragers = 0
@@ -664,6 +696,8 @@ func (s *ForagingEtox) flightCost(w *ecs.World) (duration float64, foragers int)
 	return
 }
 
+// mortality applies foraging-related mortality risk to foragers based on their current activity
+// and the associated mortality rates for different foraging behaviors.
 func (s *ForagingEtox) mortality(w *ecs.World) {
 	searchDuration := s.forageParams.SearchLength / s.foragerParams.FlightVelocity
 
@@ -715,6 +749,8 @@ func (s *ForagingEtox) mortality(w *ecs.World) {
 	s.toRemove = s.toRemove[:0]
 }
 
+// dancing implements the waggle dance communication system where successful
+// foragers recruit resting foragers to food sources they've discovered.
 func (s *ForagingEtox) dancing(w *ecs.World) {
 	activityQuery := s.activityFilter.Query()
 	for activityQuery.Next() {
@@ -820,6 +856,9 @@ func (s *ForagingEtox) dancing(w *ecs.World) {
 	s.dances = s.dances[:0]
 }
 
+// unloading handles foragers returning with loads, adding the resources to
+// hive stores and resetting forager loads and activities. This also calculates
+// and regulates PPP influx into honey and pollen stores.
 func (s *ForagingEtox) unloading(w *ecs.World) {
 	query := s.loadexpoFilter.Query()
 	for query.Next() {
@@ -867,6 +906,8 @@ func (s *ForagingEtox) unloading(w *ecs.World) {
 	}
 }
 
+// countForagers counts foragers by activity state for the current round and
+// stores the statistics for later analysis.
 func (s *ForagingEtox) countForagers(w *ecs.World) {
 	sz := s.foragerParams.SquadronSize
 	round := globals.ForagingRound{}
@@ -902,6 +943,8 @@ func (s *ForagingEtox) countForagers(w *ecs.World) {
 	s.foragingStats.Rounds = append(s.foragingStats.Rounds, round)
 }
 
+// patchCandidateEtox represents a potential food source patch with its detection
+// probability and available resources.
 type patchCandidateEtox struct {
 	Patch       ecs.Entity
 	Probability float64

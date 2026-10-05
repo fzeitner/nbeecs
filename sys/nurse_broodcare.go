@@ -1,3 +1,43 @@
+// Nursebroodcare regulates brood care processes when explicit nurse bee modeling is activated.
+//
+// This system implements brood care mechanisms that can be configured
+// through different parameter sets, offering various intensities and mechanisms for
+// managing colony brood populations based on nurse availability and resource conditions.
+//
+// Brood Care Strategies:
+//   - BEEHAVE Mode: Simple maximum brood limits and protein starvation based on total colony size ("ForagerNursingContribution")
+//   - Nurse bee Mode: Age-based cannibalism probabilities and relative intensity based on nurse bee workload
+//   - Emergency Mode: Complete nursing cessation with total brood reduction (in case no nurse bees are present)
+//
+// Key Mechanisms:
+//   - Cannibalism: Stochastic removal of younger brood based on age-specific probabilities
+//   - Brood Reduction: Systematic removal to maintain population-capacity relationships
+//   - Protein Starvation: Brood mortality triggered by lack of protein resources
+//
+// Scientific Basis:
+//   - Age-specific cannibalism rates based on Schmickl & Crailsheim (2001)
+//   - Relative cannibalism intensity calculations based on protein availability workload of nurse bees
+//
+// BEEHAVE Mode Process:
+//  1. Calculate maximum brood based on nurse availability (including forager contribution)
+//  2. Determine excess brood beyond capacity
+//  3. Calculate protein starved brood from resource limitation (based on PFN, forager contribution)
+//  4. Kill the greater of excess or starved brood
+//
+// Nurse bee Mode Process:
+//  1. Handle drone elimination if required
+//  2. Calculate protein-starved brood based on resource factor
+//  3. Compute expected cannibalism from Schmickl & Crailsheim rates
+//  4. Determine relative cannibalism intensity needed to reach this target
+//  5. Execute stochastic cannibalism with modified probabilities
+//  6. Remove remaining excess brood through systematic reduction
+//  7. Remove eggs, larve, pupae of drones, workers in case the capacity is still breached
+//
+// Emergency Mode Process:
+//  1. Eliminate all non-pupal brood (eggs and larvae)
+//  2. Remove excessive pupal brood to meet capacity constraints (based on thermoregulation rationale)
+//  3. Complete cessation of active nursing activities
+
 package sys
 
 import (
@@ -12,11 +52,7 @@ import (
 	"gonum.org/v1/gonum/stat/distuv"
 )
 
-// this regulates brood care processes when the explicit modelling of nurse bees is activated
-// there are various versions that can be accessed here with differing intensity and mechanisms regarding the brood care
-// they are explained in detail in my master thesis, but also rudimentarily in their parameter declaration file in the params-folder.
-
-type Nbroodcare struct {
+type Nursebroodcare struct {
 	oldNurseParams *params.Nursing
 	NurseParams    *params.NursingRework
 
@@ -30,7 +66,7 @@ type Nbroodcare struct {
 	rng      *resource.Rand
 }
 
-func (s *Nbroodcare) Initialize(w *ecs.World) {
+func (s *Nursebroodcare) Initialize(w *ecs.World) {
 	s.oldNurseParams = ecs.GetResource[params.Nursing](w)
 	s.NurseParams = ecs.GetResource[params.NursingRework](w)
 
@@ -45,7 +81,7 @@ func (s *Nbroodcare) Initialize(w *ecs.World) {
 	s.rng = ecs.GetResource[resource.Rand](w)
 }
 
-func (s *Nbroodcare) Update(w *ecs.World) {
+func (s *Nursebroodcare) Update(w *ecs.World) {
 	if !s.NurseParams.NewNursingLogic { // old broodcare
 		maxBrood := (float64(s.pop.WorkersInHive) + float64(s.pop.WorkersForagers)*s.oldNurseParams.ForagerNursingContribution) *
 			s.oldNurseParams.MaxBroodNurseRatio
@@ -104,15 +140,15 @@ func (s *Nbroodcare) Update(w *ecs.World) {
 	}
 }
 
-func (s *Nbroodcare) Finalize(w *ecs.World) {}
+func (s *Nursebroodcare) Finalize(w *ecs.World) {}
 
-func (s *Nbroodcare) killDrones() {
+func (s *Nursebroodcare) killDrones() {
 	for i := 0; i < 9; i++ { // if the age of maturity for drones changes this should be changed too; this is overall rather crude and should not be kept forever
 		s.inHive.Drones[i] = 0 // technically all drones rely on getting fed by nurses and get kicked out of the brood nest in times of resource scarcity, so this should be adjusted one day
 	}
 }
 
-func (s *Nbroodcare) Cannibalize(excess int, cann_rel float64) (killed int) {
+func (s *Nursebroodcare) Cannibalize(excess int, cann_rel float64) (killed int) {
 	killed = 0
 	if excess <= 0 && cann_rel == 0. {
 		return
@@ -169,7 +205,7 @@ func reduceByCannibalism(cohD []int, cohW []int, exc int, cannibalismMod float64
 	return util.MaxInt(0, excess), killed // if more got killed due to stochasticity we still return an excess of 0
 }
 
-func (s *Nbroodcare) ReduceBroodCells(excess int) {
+func (s *Nursebroodcare) ReduceBroodCells(excess int) {
 	// now starts with reducing eggs of drones and workers if there is a need to reduce
 	// total brood capacity based on colony size
 	if excess <= 0 {
@@ -223,7 +259,17 @@ func reduceCohortsByAge(cohD []int, cohW []int, excess int) int {
 	return excess
 }
 
-func (s *Nbroodcare) killBrood(excess int, lacksNurses bool) {
+// killBrood removes brood from the colony based on the following priority:
+// 1. Drone eggs (only if nurse shortage)
+// 2. Drone larvae
+// 3. Worker eggs (only if nurse shortage)
+// 4. Worker larvae
+// 5. Drone pupae (only if nurse shortage)
+// 6. Worker pupae (only if nurse shortage)
+//
+// This priority reflects the colony's tendency to prioritize worker production
+// over drones when resources are limited.
+func (s *Nursebroodcare) killBrood(excess int, lacksNurses bool) {
 	if excess <= 0 {
 		return
 	}
@@ -258,7 +304,10 @@ func (s *Nbroodcare) killBrood(excess int, lacksNurses bool) {
 	panic("still brood to kill - code should not be reachable")
 }
 
-func (s *Nbroodcare) reduceCohorts(coh []int, excess int) int {
+// reduceCohorts reduces a cohort array by removing bees from the oldest cohorts
+// first, simulating the removal of the most developed brood. Returns the remaining
+// excess to remove.
+func (s *Nursebroodcare) reduceCohorts(coh []int, excess int) int {
 	for i, v := range coh {
 		if v >= excess {
 			coh[i] -= excess

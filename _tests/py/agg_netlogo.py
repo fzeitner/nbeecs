@@ -1,8 +1,51 @@
+"""
+Aggregation of individual simulation runs for BEEHAVE/NetLogo output formats
+
+This aggregates simulation results from a single
+CSV file containing multiple simulation runs into quantile statistics. It computes
+quantiles (Q5, Q10, Q25, Q50, Q75, Q90, Q95) for each measured variable across all
+runs at each time step.
+
+The module is designed to work with CSV files exported from NetLogo/BEEHAVE/_ecotox 
+format that includes multiple runs in a single file with a header section.
+"""
 import numpy as np
 import pandas as pd
 
 
 def agg_netlogo(file, out_file):
+    """
+    Aggregate simulation results from a single CSV file into quantile statistics.
+
+    This function reads a CSV file containing multiple simulation runs and calculates
+    quantile statistics (Q5, Q10, Q25, Q50, Q75, Q90, Q95) for each measured
+    variable at each time step across all runs.
+
+    Parameters
+    ----------
+    file : str
+        Path to the input CSV file containing multiple simulation runs.
+    out_file : str
+        Path where the aggregated results will be saved as a CSV file.
+
+    Notes
+    -----
+    - Input file must be a CSV file with comma delimiter (,)
+    - Input file must have a 6-line header that will be skipped
+    - The file must contain a column 'RAND_SEED' indicating the simulation run
+    - The file must contain a column 'ticks' representing time steps
+    - Data columns start from column index 7 (after 6 header lines and metadata columns)
+    - Quantiles are calculated across all simulation runs at each time step
+
+    Output Format
+    ------------
+    The output CSV file contains:
+    - ticks: time step values
+    - For each input variable: variable_Q05, variable_Q10, variable_Q25,
+      variable_Q50, variable_Q75, variable_Q90, variable_Q95
+    - Delimiter: semicolon (;)
+    - No index column
+    """
     data = pd.read_csv(file, delimiter=",", header=6)
 
     runs = pd.unique(data.RAND_SEED)

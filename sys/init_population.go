@@ -3,12 +3,16 @@ package sys
 import (
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 )
 
 // InitPopulation creates initial forager squadrons,
 // based on the settings in [params.InitialPopulation].
+//
+// The system operates only during initialization and does not perform any
+// updates during the simulation loop.
 type InitPopulation struct{}
 
 func (s *InitPopulation) Initialize(w *ecs.World) {

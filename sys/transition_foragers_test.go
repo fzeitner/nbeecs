@@ -6,6 +6,7 @@ import (
 	"github.com/fzeitner/nbeecs/comp"
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
@@ -42,6 +43,7 @@ func TestTransitionForagers(t *testing.T) {
 	ecs.AddResource(world, &globals.ForagingPeriod{})
 	ecs.AddResource(world, &globals.Stores{})
 	ecs.AddResource(world, &resource.Rand{})
+	ecs.AddResource(world, &params.Nursing{})
 
 	fac := globals.NewForagerFactory(world)
 	ecs.AddResource(world, &fac)

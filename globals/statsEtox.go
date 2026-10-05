@@ -1,9 +1,14 @@
 package globals
 
-// PopulationStatsEtox contains the mean and cumulative oral doses of various cohorts.
+// PopulationStatsEtox tracks pesticide exposure statistics for different colony members.
 //
-// PopulationStatsEtox is updated at the end of each simulation step.
-// Thus, it contains stats of the previous step.
+// This structure monitors pesticide dose accumulation and distribution across
+// colony demographics, providing metrics for ecotoxicological assessment. Statistics
+// include both mean doses per individual and cumulative totals across cohorts.
+//
+// Important: Statistics reflect the previous simulation step due to
+// end-of-step update timing.
+//
 type PopulationStatsEtox struct {
 	NumberIHbeeCohorts int // only for debugging, will probably remove this later
 

@@ -9,8 +9,8 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// DefaultNbeecsEtox sets up the default nursebeecs_ecotox model with the standard sub-models.
-// This includes all nursebeecs submodels as well as all _ecotox submodels.
+// DefaultNbeecsEtox sets up the default nbeecs_ecotox model with the standard sub-models.
+// This includes all nurse bee centred submodels as well as all _ecotox submodels.
 //
 // If the argument m is nil, a new model instance is created.
 // If it is non-nil, the model is reset and re-used, saving some time for initialization and memory allocation.
@@ -42,7 +42,7 @@ func DefaultNbeecsEtox(p params.Params, pe params.ParamsEtox, pn params.ParamsNb
 
 	app.AddSystem(&sys.CountPopulation{})  // unchanged to beecs
 	app.AddSystem(&sys.NurseRecruitment{}) // calculates need of nurses based on population dynamics and nursing metrics from the last step; determines available nurses for broodcare and consumption
-	app.AddSystem(&sys.Nbroodcare{})       // new nurse based brood care process
+	app.AddSystem(&sys.Nursebroodcare{})   // new nurse based brood care process
 
 	app.AddSystem(&sys.NewCohorts{})      // unchanged to beecs
 	app.AddSystem(&sys.CountPopulation{}) // unchanged to beecs

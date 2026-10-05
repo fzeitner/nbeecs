@@ -1,8 +1,40 @@
+// ReplenishPatches manages flower patch resource regeneration and seasonality.
+//
+// This system implements three types of patch behavior for simulating realistic
+// foraging environments with varying resource availability over time.
+//
+// Patch Types:
+//   - Constant Patches: Fixed resource levels regardless of time
+//   - Seasonal Patches: Resources vary based on seasonal phenology
+//   - Scripted Patches: Custom resource curves (potentially through interpolation)
+//
+// Resource Dynamics:
+//   - Nectar and pollen reset to maximum values each timestep
+//   - Maximum values determined by patch type and configuration
+//   - Visit counters reset to track fresh foraging activity
+//   - Properties like detection probability and nectar concentration updated
+//
+// Seasonal Implementation:
+//   - Season factors computed from day of year
+//   - Seasonal multipliers apply to base resource values
+//   - Supports season shift parameter for geographic adjustments
+//   - Enables simulation of flowering phenology patterns
+//
+// Scripted Patch Support:
+//   - Custom resource arrays provided in configuration
+//   - Interpolation between defined values across the year
+//   - Allows arbitrary resource patterns for experimental scenarios
+//   - Supports script-based environmental coupling
+//
+// This system provides the temporal dimension to foraging simulations, enabling
+// realistic seasonal resource availability and experimental control over environmental
+// conditions affecting colony foraging success and resource accumulation.
 package sys
 
 import (
 	"github.com/fzeitner/nbeecs/comp"
 	"github.com/fzeitner/nbeecs/util"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 )

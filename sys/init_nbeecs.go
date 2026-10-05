@@ -1,3 +1,40 @@
+// InitNbeecs initializes enhanced nursing and consumption systems for the Nbeecs simulation.
+//
+// This system sets up the brood care and resource consumption models
+// that distinguish the nbeecs implementation from the original BEEHAVE model.
+// These enhancements provide more realistic representation of colony physiology
+// and nutritional ecology.
+//
+// Enhanced Features:
+//   - Age-specific larval consumption patterns
+//   - Nurse bee labor allocation metrics
+//   - Protein factor dynamics for brood care
+//   - Winter bee characteristics for diapause
+//   - Extended nursing statistics tracking
+//
+// Consumption Modeling:
+//   - Worker larvae: 6-day consumption curve based on exponential growth
+//   - Drone larvae: 7-day consumption curve based on size relative to workers
+//   - Separate honey and pollen intake distributions
+//   - Daily intake percentages spread across larval development
+//
+// Scientific Basis:
+//   - Worker growth: Bishop (1961) exponential growth patterns
+//   - Worker jelly: Brouwers & Beetsma (1987) sugar/protein content measurement
+//   - Drone growth: relative to worker growth from Matsuka et al. (1973)
+//   - Total intake budgets: aligned with original BEEHAVE parametrization
+//
+// Distribution Curves:
+//   - Low intake in early days (<1% of total)
+//   - Peak consumption around middle of development
+//   - Reduced intake near pupation
+//   - Drones peak later than workers due to longer development
+//   - pollen intake peaks earlier than honey intake
+//
+// Initialization Components:
+//   - Daily consumption arrays for worker drone larvae (honey and pollen)
+//   - Nursing statistics and globals resource structures
+//   - Winter bee characteristics on forager entities
 package sys
 
 import (
@@ -66,13 +103,10 @@ func (s *InitNbeecs) Initialize(w *ecs.World) {
 	s.nGlobals.SufficientNurses = true                     // assume sufficient nurses at the beginning of the simulation due to winter bees
 	s.nGlobals.NurseAgeMax = s.nurseParams.NurseAgeCeiling // initialize with nurse max age from params
 
-	statsEtox := globals.PopulationStatsEtox{}
-	ecs.AddResource(w, &statsEtox)
-
 	s.foragerFilter = s.foragerFilter.New(w)
 	query := s.foragerFilter.Query()
-	// adds winterbee characteristic here if enabled
 
+	// adds winterbee characteristic here if enabled
 	for query.Next() {
 		act := query.Get()
 		if s.nurseParams.Winterbees {
@@ -81,6 +115,7 @@ func (s *InitNbeecs) Initialize(w *ecs.World) {
 			act.Winterbee = false
 		}
 	}
+	s.oldNurseParams = ecs.GetResource[params.Nursing](w)
 	if s.nurseParams.Winterbees {
 		s.oldNurseParams.Winterbees = true
 	}

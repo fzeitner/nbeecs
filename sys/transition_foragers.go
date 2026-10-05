@@ -1,8 +1,27 @@
+// TransitionForagers converts in-hive bees reaching foraging age into forager squadrons.
+//
+// This system implements the age-based transition from in-hive duties to foraging activities.
+// Bees that reach or exceed the Age of First Foraging (AFF) are converted into forager
+// squadrons based on the configured squadron size (default = 100).
+//
+// Forager Organization:
+//   - Foragers are organized into squadrons of [params.Foragers].SquadronSize bees
+//   - Each squadron operates as a single entity in the foraging system
+//   - Bees not forming complete squadrons remain in the in-hive array
+//
+// Calculation Method:
+//   - Squadron counts are calculated per cohort rather than aggregating all foragers
+//   - This mimics BEEHAVE behavior and affects outcomes when AFF changes between timesteps
+//   - Prevents potential overestimation of squadron creation by 1 compared to aggregation method
+//
+// The system saves new squadrons in temporary storage for initialization in the foraging
+// module, ensuring they don't appear in population counting statistics prematurely.
 package sys
 
 import (
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -27,11 +46,6 @@ func (s *TransitionForagers) Initialize(w *ecs.World) {
 	s.newCohorts = ecs.GetResource[globals.NewCohorts](w)
 }
 
-// TransitionForagers now only calculates the foragers that are to be transitioned and "kills" those cohorts.
-// These new squadrons are saved and will be initialized in the foraging module before foraging activity starts as to not appear in the countingstats beforehand.
-// To more closely mimic BEEHAVE dynamics squadons and remainder now also get calculated per cohort; this can make a difference if aff decreased this timestep, because
-// then 2 cohorts would have been added up in NewForagers to then calculate squadrons/remainder. The old way seems to make more sense biologically, but can overestimate
-// the amount of squadrons to be created by 1 compared to original BEEHAVE behavior.
 func (s *TransitionForagers) Update(w *ecs.World) {
 	aff := s.aff.Aff
 	squadrons := 0

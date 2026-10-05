@@ -1,3 +1,26 @@
+// NurseConsumption manages all (non-foraging related) consumption functions for the model.
+//
+// This  system replaces the separate honey and pollen consumption systems
+// used in the base model, providing more detailed modeling of:
+// - Age-specific larval nutritional requirements
+// - Nurse bee workload and capacity calculations
+// - Worker and drone priming (nutritional preparation for fully-developed adult life stage)
+// - ProteinFactorNurses (PFN) dynamics based on nurse workload
+//
+// Order of most relevant processes:
+// 1. Reset and re-calculate nursing metrics and total capacities
+// 2. Calculate thermoregulation needs (as in base model)
+// 3. Calculate age-specific larval nutritional requirements
+// 4. Handle priming of young adult workers and drones
+// 5. Calculate adult nutritional needs
+// 6. Apply consumption to stores
+// 7. Calculate nurse workload and sufficiency indicators
+// 8. Update ProteinFactorNurses (PFN) based on nurse workload
+// 9. Calculate potential nurse force reduction
+//
+// The system provides detailed statistics on nurse performance, resource
+// distribution, and colony nutritional status supporting more realistic
+// simulation of colony development under varying resource conditions.
 package sys
 
 import (
@@ -9,9 +32,6 @@ import (
 
 	"github.com/mlange-42/ark/ecs"
 )
-
-// this regulates all consumption of honey and pollen in hive (non-foraging related) for Nbeecs;
-// therefore this is equivalent to honey_consumption.go and pollen_consumption.go within the beecs model.
 
 type NurseConsumption struct {
 	honeyNeeds     *params.HoneyNeeds
@@ -215,6 +235,16 @@ func (s *NurseConsumption) Update(w *ecs.World) {
 
 func (s *NurseConsumption) Finalize(w *ecs.World) {}
 
+// calcNursingMetrics calculates detailed nursing capacity and statistics by
+// identifying all nurse bees in the colony, including regular nurses,
+// winter bees, and reverted foragers that assist with nursing.
+//
+// The system tracks:
+// - Total nursing capacity (= pollen processing capability here)
+// - Nurse population breakdown (in-hive, winter bees, reverted foragers)
+// - Nurse-to-larvae ratios and other relative ratios/fractions
+//
+// Returns the total nursing capacity and maximum pollen per nurse for capacity calculations.
 func (s *NurseConsumption) calcNursingMetrics(w *ecs.World) (nursingcap float64, maxpollenpernurse float64) {
 	s.nStats.IHbeeNurses = 0
 	s.nStats.WinterBees = 0
@@ -263,6 +293,8 @@ func (s *NurseConsumption) calcNursingMetrics(w *ecs.World) (nursingcap float64,
 	return
 }
 
+// resetNGlobals resets all global nursing-related variables to zero for
+// the current time step's consumption calculations.
 func (s *NurseConsumption) resetNGlobals(w *ecs.World) {
 	s.nGlobals.Total_pollen = 0
 	s.nGlobals.WLPollen = 0

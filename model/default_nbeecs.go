@@ -9,7 +9,7 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// DefaultNbeecs sets up the default nursebeecs model with the standard beecs and nursing related sub-models.
+// DefaultNbeecs sets up the default nbeecs model with the standard beecs and nursing related sub-models.
 //
 // If the argument m is nil, a new model instance is created.
 // If it is non-nil, the model is reset and re-used, saving some time for initialization and memory allocation.
@@ -39,7 +39,7 @@ func DefaultNbeecs(p params.Params, pn params.ParamsNbeecs, app *app.App) *app.A
 
 	app.AddSystem(&sys.CountPopulation{})
 	app.AddSystem(&sys.NurseRecruitment{}) // calculates need of nurses based on population dynamics and nursing metrics from the last step; determines available nurses for broodcare and consumption
-	app.AddSystem(&sys.Nbroodcare{})       // new nurse based brood care process (if turned on)
+	app.AddSystem(&sys.Nursebroodcare{})   // new nurse based brood care process (if turned on)
 
 	app.AddSystem(&sys.NewCohorts{})      // here the new cohorts get initialized now
 	app.AddSystem(&sys.CountPopulation{}) // added here to reflect position in original model (miteproc), necessary to capture new Cohorts for foraging

@@ -76,7 +76,7 @@ func DefaultEtox() DefaultParamsEtox {
 			NursebeesNectar: 0.25, // Factor describing the filter effect of nurse bees for nectar [ ]
 			NursebeesPollen: 1.,   // Factor describing the filter effect of nurse bees for pollen [ ]
 
-			HPGthreshold: 0.000727 / 12.78, // authors used 1 mug/L Clothianidin in 400 ml of Apiinvert; Apiinvert has 1 kg of sugar per Liter and a concentration of 72.7% (https://www.beefeed.com/en/apiinvert/) --> 1 l of Apiinvert should be equivalent to 1/0.727 = 1.376 kg
+			HPGthreshold: 0.000727 / 12.78, // authors used 1 mug/L Clothianidin in 400 ml of Apiinvert; Apiinvert has a concentration of 72.7% (https://www.beefeed.com/en/apiinvert/) --> 1 l of Apiinvert should be equivalent to 1/0.727 = 1.376 kg
 			// therefore 1 mug/L (w/v) should be equivalent to 0.727 mug/kg (w/w) in apiinvert; 0.727 mug/kg = 0.727 ng/g = 0.000727 mug/g; BEEHAVE needs values in weight per kJ, therefore we need to consider honey energy content of 12.78 kJ/g
 			PFNexposed:   0.7, // experimental value to explore effects; equivalent to a fixed reduction of 30% in PFN -> at least 30% of larvae die on each day of exposure due to brood care
 			MaxPollenRed: 0.6, // experimental value to explore effects; equivalent to a fixed reduction of 40% in capacity for nurse bees to feed on pollen as a proxy for the hive -> leads to increases in workload and thus affects brood care

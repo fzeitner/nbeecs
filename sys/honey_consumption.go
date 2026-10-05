@@ -1,3 +1,27 @@
+// HoneyConsumption calculates the daily honey consumption and removes it from stores.
+// This system models the colony's daily energy needs, which are critical for survival.
+//
+// The system accounts for three major energy consumers:
+// 1. Adult bee resting metabolism - baseline energy needs for all adult bees
+// 2. Larval nutritional requirements - energy for growth and development
+// 3. Thermoregulation costs - energy to maintain optimal brood temperature
+//
+// Thermoregulation Logic:
+// - Calculated as (nurse metabolics - resting metabolics) / MaxBroodNurseRatio; based on Rortais et al. (2005)
+// - Disabled when no adult workers are present (impossible to maintain brood temp)
+// - Represents the energy cost per brood unit for maintaining optimal temperature
+//
+// Energy Conversion:
+// - Consumption calculated in kJ, then converted to honey mass using energy density
+//
+// Parameters controlling honey dynamics:
+//   - HoneyNeeds: Daily energy requirements for different bee categories
+//   - WorkerDevelopment: Larval development timing for consumption calculations
+//   - EnergyContent: Honey-to-energy conversion factors
+//   - Stores: Store limits and targets
+//
+// This system only operates during default BEEHAVE or BEEHAVE_ecotox model runs and is not used in
+// the nurse bee centred (nbeecs) model version.
 package sys
 
 import (
@@ -5,11 +29,10 @@ import (
 
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark/ecs"
 )
 
-// HoneyConsumption calculates the daily honey consumption
-// and removes it from the honey store in [globals.Stores].
 type HoneyConsumption struct {
 	needs        *params.HoneyNeeds
 	workerDev    *params.WorkerDevelopment

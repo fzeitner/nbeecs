@@ -2,7 +2,22 @@ package globals
 
 import "github.com/mlange-42/ark/ecs"
 
-// introduce all the necessary globals to calculate and track nursing dynamics
+// NursingGlobals manages dynamic variables for nursing subsystem control and regulation.
+//
+// This structure tracks the state and operational parameters of the nursing workforce,
+// enabling adaptive responses to colony conditions. Nursing activities are
+// dynamically regulated based on resource availability, workforce capacity, and
+// colony needs through these control variables.
+//
+// Key Concepts:
+// - Nurse Workload: Ratio of required pollen processing to nursing capacity
+// - Workforce Flexibility: Dynamic integration of winter bees and reverted foragers
+// - Consumption Allocation: Direct vs. nurse-mediated feeding distribution
+//
+// Control Mechanisms:
+// - AbortNursing: Triggers complete brood starvation when nurse shortage is severe
+// - ReductionPossible: Enables nursing force downsizing when resources are limited
+// - KillDrones: Kills drones when nursing capacity drops critically; based on eviction of drones from hive during scarcity of resources
 type NursingGlobals struct {
 	SufficientNurses  bool // Boolean indicating whether there were sufficient nurse bees to consume larval pollen last timestep.
 	ReductionPossible bool // Boolean indicating whether a reduction in the nursing force is possible
@@ -29,12 +44,28 @@ type NursingGlobals struct {
 	SquadstoReduce int // amount of reverted forager squadrons that will be returned to normal forager squadrons next timestep
 }
 
-// track nursing related consumption and population stats; the ints below are also used for regulations in nursing subsystems
+// NursingStats tracks nursing workforce composition and consumption metrics.
+//
+// This structure provides statistical monitoring of the nursing subsystem, tracking
+// both consumption patterns and population structure for analysis and regulation.
+// The statistics enable quantitative assessment of nursing efficiency, workforce
+// utilization, and colony nutritional status.
+//
+// Statistical Categories:
+// - Consumption Metrics: Intake ranges for honey and pollen per nurse
+// - Population Structure: Distribution of nursing and non-nursing adult workers
+// - Workforce Composition: Mixed nursing from regular nurses, winter bees, and reverted foragers
+//
+// These statistics are used for:
+// - Adaptive parameter adjustment (e.g., nurse age ranges)
+// - Performance monitoring and model validation
+// - Visualization
+// - Subsystem coordination and regulation
 type NursingStats struct {
-	MaxPollenIntake  float64 // current maximum of pollen intake per nurse
-	MeanPollenIntake float64 // current mean pollen intake per nurse
-	MaxHoneyIntake   float64 // current maximum of pollen intake per nurse
-	MeanHoneyIntake  float64 // current mean pollen intake per nurse
+	MaxPollenIntake  float64 // current maximum of pollen intake per nurse [mg/day]
+	MeanPollenIntake float64 // current mean pollen intake per nurse [mg/day]
+	MaxHoneyIntake   float64 // current maximum of pollen intake per nurse [mg/day]
+	MeanHoneyIntake  float64 // current mean pollen intake per nurse [mg/day]
 
 	NL_ratio float64 // current nurse:larva ratio; probably only to be used as a analytical metric
 

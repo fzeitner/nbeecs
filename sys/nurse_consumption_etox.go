@@ -1,3 +1,42 @@
+// NurseConsumptionEtox regulates all in-hive consumption of honey and pollen
+// when pesticide exposure modeling is enabled. It functions identically to NurseConsumption to
+// a large degree, but also integrates the potential to simulate sublethal effects on food intake/HPG.
+
+// NurseConsumption manages all (non-foraging related) consumption functions for the model.
+//
+// This  system replaces the separate honey and pollen consumption systems
+// used in the base model, providing more detailed modeling of:
+// - Age-specific larval nutritional requirements
+// - Nurse bee workload and capacity calculations
+// - Worker and drone priming (nutritional preparation for fully-developed adult life stage)
+// - ProteinFactorNurses (PFN) dynamics based on nurse workload
+//
+// Order of most relevant processes:
+// 1. Reset and re-calculate nursing metrics and total capacities
+// 2. Calculate thermoregulation needs (as in base model)
+// 3. Calculate age-specific larval nutritional requirements
+// 4. Handle priming of young adult workers and drones
+// 5. Calculate adult nutritional needs
+// 6. Apply consumption to stores
+// 7. Calculate nurse workload and sufficiency indicators
+// 8. Update ProteinFactorNurses (PFN) based on nurse workload
+// 9. Calculate potential nurse force reduction
+//
+// The system provides detailed statistics on nurse performance, resource
+// distribution, and colony nutritional status supporting more realistic
+// simulation of colony development under varying resource conditions.
+//
+// This system manages the complex feeding relationships within the colony, including:
+// - Worker and drone larval consumption (age-specific honey and pollen requirements)
+// - Adult bee consumption (workers, drones, foragers)
+// - Nurse bee feeding activities and workload calculation
+// - Pollen provisioning to young adult workers and drones (priming)
+// - Protein factor management for brood care capacity
+// - Pesticide exposure effects on hypopharyngeal gland (HPG) activity and pollen intake
+//
+// This NurseConsumptionEtox system integrates toxicological effects through two main mechanisms:
+// 1. HPG intake reduction: When nectar concentration exceeds threshold, nurses reduce pollen consumption
+// 2. ProteinFactorNurses (PFN) modification: Pesticide exposure reduces the protein factor ceiling, limiting brood care capacity
 package sys
 
 import (
@@ -9,9 +48,6 @@ import (
 
 	"github.com/mlange-42/ark/ecs"
 )
-
-// this regulates all consumption of honey and pollen in hive (non-foraging related) for Nbeecs_ecotox;
-// therefore this is equivalent to honey_consumption.go and pollen_consumption.go within the beecs_ecotox model.
 
 type NurseConsumptionEtox struct {
 	honeyNeeds     *params.HoneyNeeds
@@ -63,6 +99,8 @@ func (s *NurseConsumptionEtox) Update(w *ecs.World) {
 	if s.nurseParams.HPGIntakeRed {
 		if s.storesETOX.Nectarconcbeforeeating >= s.toxic.HPGthreshold {
 			s.nGlobals.CurrentMaxPollenNurse = s.newCons.MaxPollenNurse * s.toxic.MaxPollenRed
+		} else {
+			s.nGlobals.CurrentMaxPollenNurse = s.newCons.MaxPollenNurse
 		}
 	} else {
 		s.nGlobals.CurrentMaxPollenNurse = s.newCons.MaxPollenNurse
@@ -225,7 +263,7 @@ func (s *NurseConsumptionEtox) Update(w *ecs.World) {
 	}
 
 	// effects on ProteinFactorNurses by reduced HPG-activity, logic based on Schott et al. 2021
-	if s.nurseParams.HPGEffectsPFN && !s.nurseParams.HPGIntakeRed { // if HPG effects are turned on and intake reduction is not turned on, then we reduce PFN based on nectar concentration in honey stores
+	if s.nurseParams.HPGEffectsPFN && !s.nurseParams.HPGIntakeRed { // if HPG effects are turned on and intake reduction is not turned on, we reduce PFN based on nectar concentration in honey stores
 		if s.storesETOX.Nectarconcbeforeeating >= s.toxic.HPGthreshold {
 			s.stores.ProteinFactorNurses = util.Clamp(s.stores.ProteinFactorNurses, 0.0, s.toxic.PFNexposed) // if threshold is exceeded, PFN is reduced to a new ceiling
 		} else {
@@ -239,6 +277,16 @@ func (s *NurseConsumptionEtox) Update(w *ecs.World) {
 
 func (s *NurseConsumptionEtox) Finalize(w *ecs.World) {}
 
+// calcNursingMetrics calculates detailed nursing capacity and statistics by
+// identifying all nurse bees in the colony, including regular nurses,
+// winter bees, and reverted foragers that assist with nursing.
+//
+// The system tracks:
+// - Total nursing capacity (= pollen processing capability here)
+// - Nurse population breakdown (in-hive, winter bees, reverted foragers)
+// - Nurse-to-larvae ratios and other relative ratios/fractions
+//
+// Returns the total nursing capacity and maximum pollen per nurse for capacity calculations.
 func (s *NurseConsumptionEtox) calcNursingMetrics(w *ecs.World) (nursingcap float64, maxpollenpernurse float64) {
 	s.nStats.IHbeeNurses = 0
 	s.nStats.WinterBees = 0
@@ -287,6 +335,8 @@ func (s *NurseConsumptionEtox) calcNursingMetrics(w *ecs.World) (nursingcap floa
 	return
 }
 
+// resetNGlobals resets all global nursing-related variables to zero for
+// the current time step's consumption calculations.
 func (s *NurseConsumptionEtox) resetNGlobals(w *ecs.World) {
 	s.nGlobals.Total_pollen = 0
 	s.nGlobals.WLPollen = 0

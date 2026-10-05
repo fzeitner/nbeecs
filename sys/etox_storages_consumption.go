@@ -1,10 +1,31 @@
+// EtoxStorages manages compartmentalized pesticide storage and exposure calculation for colony members.
+// Corresponding NetLogo process: TupdateInternalExposureNectar_ETOX
+//
+// This system implements classic BEEHAVE_ecotox exposure modeling with:
+// - Age-structured honey storage with temporal compartmentalization (6 age classes)
+// - Cohort-based dose calculation for in-hive bees, larvae, and drones
+// - Individual-level dose tracking for foragers
+// - Nurse bee exposure and filtering effects
+// - PPP fate tracking through the colony food chain
+//
+// Honey Storage Model:
+// The system implements honey metabolism where nectar concentration changes as honey
+// ages and is redistributed throughout the colony. Honey is managed in 6 age classes (0-5 days),
+// with fresh nectar each day and progressive redistribution to capped stores.
+//
+// Exposure Calculation:
+// - Foragers: Individual oral doses from pollen consumption and honey feeding
+// - In-hive bees: Mean cohort doses with optional nurse bee filtering
+// - Larvae: Cohort-based doses with nurse bee pre-processing factors
+// - Drones: Cohort-based doses similar to in-hive adults
+//
+// Supported Features:
+//   - Honey degradation following first-order kinetics (DT50)
+//   - rudimentary nurse bee exposure calculation (Nursebeefix)
+//   - Thermoregulation energy allocation
+//   - Supply/demand verification with error checking
+//   - Randomized cohort processing order
 package sys
-
-// regulates the compartimentalized storages of the _ecotox addition
-// and classic BEEHAVE_ecotox calculation of exposure
-// updates concentrations of PPP in nectar
-// corresponding process in NetLogo: TupdateInternalExposureNectar_ETOX
-// all cohorts work with a mean dose per cohort that gets calculated based on number of individuals in that cohort and their consumption rates
 
 import (
 	"math"
@@ -217,6 +238,17 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 	s.stores.PPPTotal = s.stores.PPPpollenTotal + s.stores.PPPhoneyTotal
 }
 
+// addNurseExptoIHbees distributes nurse bee pesticide exposure across in-hive adult cohorts.
+//
+// Used for compatibility with older model versions where nurse bee exposure is calculated
+// separately then distributed proportionally among in-hive adult cohorts. Ensures the
+// full nurse exposure is accounted for in colony-level exposure statistics.
+//
+// Parameters:
+//   - PPPnurses: Total pesticide dose accumulated by nurse bees
+//   - NumIHbees: Total number of in-hive adult bees
+//   - coh: Age-structured in-hive bee cohorts
+//   - dose: Cohort dose array to be updated
 func (s *EtoxStorages) addNurseExptoIHbees(w *ecs.World, PPPnurses float64, NumIHbees float64, coh []int, dose []float64) {
 
 	AddOralDose := PPPnurses / NumIHbees
