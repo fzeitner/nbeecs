@@ -164,6 +164,7 @@ if __name__ == "__main__":
         "default_Nbeecs",
         "Rothamsted2009_fenoxycarb",
         "Rothamsted2009_multiyear",
+        "Rothamsted2009",
     ]
 
     # Aggregation sets are discovered automatically: the Out folder of each
@@ -172,8 +173,8 @@ if __name__ == "__main__":
     # to the scenario folder).
     # Restrict aggregation to certain sets by listing their names here
     # (None = aggregate all sets found).
-    selected = None
-    # selected = ["beecs", "old", "new"]
+    #selected = None
+    selected = ["beecs", "nbeecs"]
 
     agg_all = False
     fol = folders[1]

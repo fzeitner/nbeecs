@@ -67,7 +67,7 @@ type NursingStats struct {
 	MaxHoneyIntake   float64 // current maximum of pollen intake per nurse [mg/day]
 	MeanHoneyIntake  float64 // current mean pollen intake per nurse [mg/day]
 
-	NL_ratio float64 // current nurse:larva ratio; probably only to be used as a analytical metric
+	//NL_ratio float64 // current nurse:larva ratio; only to be used as an observer metric
 
 	NonNurseIHbees int     // current amount of non-nursing IHbees --> very young or middle aged bees, that neither forage nor nurse
 	IHbeeNurses    int     // current amount of IHbee nurses

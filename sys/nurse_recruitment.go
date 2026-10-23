@@ -104,7 +104,6 @@ func (s *NurseRecruitment) Update(w *ecs.World) {
 	TotalNursesLastDay := s.nStats.TotalNurses                      // in case of etox mortality events in between last day´s consumption proc and now we recount available nurses here
 	MinimumNurses := max(int(0.5*float64(TotalNursesLastDay)), 200) // minimum of 200 estimated from Kama&Shpigler (2025) as the minimum taskforce able to rear a healthy queen larva
 
-	s.calcNursingMetrics(w)
 	if s.nStats.TotalNurses <= MinimumNurses {
 		s.nGlobals.KillDrones = true
 	}

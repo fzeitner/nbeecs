@@ -277,60 +277,12 @@ func (s *NurseConsumptionEtox) Update(w *ecs.World) {
 
 func (s *NurseConsumptionEtox) Finalize(w *ecs.World) {}
 
-// calcNursingMetrics calculates detailed nursing capacity and statistics by
-// identifying all nurse bees in the colony, including regular nurses,
-// winter bees, and reverted foragers that assist with nursing.
-//
-// The system tracks:
-// - Total nursing capacity (= pollen processing capability here)
-// - Nurse population breakdown (in-hive, winter bees, reverted foragers)
-// - Nurse-to-larvae ratios and other relative ratios/fractions
+// calcNursingMetrics calculates nursing capacity
 //
 // Returns the total nursing capacity and maximum pollen per nurse for capacity calculations.
 func (s *NurseConsumptionEtox) calcNursingMetrics(w *ecs.World) (nursingcap float64, maxpollenpernurse float64) {
-	s.nStats.IHbeeNurses = 0
-	s.nStats.WinterBees = 0
-	s.nStats.RevertedForagers = 0
-	maxpollenpernurse = 0.
-	for i := 4; i <= s.nGlobals.NurseAgeMax; i++ {
-		s.nStats.IHbeeNurses += s.inHive.Workers[i]
-		nursingcap += float64(s.inHive.Workers[i]) * s.nGlobals.CurrentMaxPollenNurse
-		maxpollenpernurse = s.nGlobals.CurrentMaxPollenNurse
-	}
-
-	// reset winterbees and reverted foragers and recalculate their numbers and add them to the nursing capacity
-	s.nGlobals.WinterBees = s.nGlobals.WinterBees[:0]
-	s.nGlobals.Reverted = s.nGlobals.Reverted[:0]
-	query := s.foragerfilter.Query()
-	for query.Next() {
-		act := query.Get()
-		if act.Winterbee {
-			s.nStats.WinterBees += 100
-			s.nGlobals.WinterBees = append(s.nGlobals.WinterBees, query.Entity())
-		} else if act.Reverted {
-			s.nStats.RevertedForagers += 100
-			s.nGlobals.Reverted = append(s.nGlobals.Reverted, query.Entity())
-		}
-	}
-	if s.nStats.WinterBees != 0 {
-		maxpollenpernurse = s.nGlobals.CurrentMaxPollenNurse // winterbees always work at 100% for now
-	}
-	nursingcap += float64(s.nStats.RevertedForagers+s.nStats.WinterBees) * s.nGlobals.CurrentMaxPollenNurse
-	s.nStats.TotalNurses = s.nStats.IHbeeNurses + s.nStats.RevertedForagers + s.nStats.WinterBees
-	s.nStats.NurseFraction = (float64(s.nStats.TotalNurses) / float64(s.pop.WorkersInHive+s.pop.WorkersForagers))
-
-	s.nStats.NonNurseIHbees = 0
-	for i := 0; i < 4; i++ {
-		s.nStats.NonNurseIHbees += s.inHive.Workers[i]
-	}
-	for i := s.nGlobals.NurseAgeMax + 1; i < len(s.inHive.Workers); i++ {
-		s.nStats.NonNurseIHbees += s.inHive.Workers[i]
-	}
-	current_larvae := float64(s.pop.WorkerLarvae + s.pop.DroneLarvae)
-	if current_larvae == 0. {
-		current_larvae = 1.
-	}
-	s.nStats.NL_ratio = util.Clamp(float64(s.nStats.TotalNurses)/current_larvae, 0, 10) // bounds are only there to enable helpful visualizations later on
+	maxpollenpernurse = s.nGlobals.CurrentMaxPollenNurse
+	nursingcap = float64(s.nStats.TotalNurses) * s.nGlobals.CurrentMaxPollenNurse
 
 	return
 }

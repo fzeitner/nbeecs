@@ -21,8 +21,9 @@ func main() {
 
 	run_beecs := true // switch to run normal and/or nurse beecs
 	if run_beecs {
+		name := "beecs"
 		for i := 0; i < 100; i++ {
-			run(app, i, &p)
+			run(app, i, &p, name)
 		}
 	}
 	dur := time.Since(start)
@@ -33,8 +34,9 @@ func main() {
 
 		pn := params.DefaultNbeecs()
 
+		name := "nbeecs"
 		for i := 0; i < 100; i++ {
-			run_nursebeecs(app, i, &p, &pn)
+			run_nbeecsmodel(app, i, &p, &pn, name)
 		}
 	}
 	dur = time.Since(start)
@@ -44,45 +46,33 @@ func main() {
 	if run_nbeecs2 {
 
 		pn := params.DefaultNbeecs()
-
+		name := "nnbeecs"
 		for i := 0; i < 100; i++ {
-			run_nursebeecs2(app, i, &p, &pn)
+			run_nbeecsmodel(app, i, &p, &pn, name)
 		}
 	}
 	dur = time.Since(start)
 	fmt.Println(dur)
 }
 
-func run(app *app.App, idx int, params params.Params) {
+func run(app *app.App, idx int, params params.Params, filename string) {
 	app = model.Default(params, app)
 
 	app.AddSystem(&reporter.CSV{
 		Observer: &obs.NurseRatios{},
-		File:     fmt.Sprintf("out/beecs-%04d.csv", idx),
+		File:     fmt.Sprintf("out/"+filename+"-%04d.csv", idx),
 		Sep:      ";",
 	})
 
 	app.Run()
 }
 
-func run_nursebeecs(app *app.App, idx int, params params.Params, paramsNbeecs params.ParamsNbeecs) {
+func run_nbeecsmodel(app *app.App, idx int, params params.Params, paramsNbeecs params.ParamsNbeecs, filename string) {
 	app = model.DefaultNbeecs(params, paramsNbeecs, app)
 
 	app.AddSystem(&reporter.CSV{
-		Observer: &obs.DebugNursing{},
-		File:     fmt.Sprintf("out/old-%04d.csv", idx),
-		Sep:      ";",
-	})
-
-	app.Run()
-}
-
-func run_nursebeecs2(app *app.App, idx int, params params.Params, paramsNbeecs params.ParamsNbeecs) {
-	app = model.DefaultNbeecs(params, paramsNbeecs, app)
-
-	app.AddSystem(&reporter.CSV{
-		Observer: &obs.DebugNursing{},
-		File:     fmt.Sprintf("out/new-%04d.csv", idx),
+		Observer: &obs.NbeecsNurseRatios{},
+		File:     fmt.Sprintf("out/"+filename+"-%04d.csv", idx),
 		Sep:      ";",
 	})
 

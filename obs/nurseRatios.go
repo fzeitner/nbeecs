@@ -6,10 +6,10 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// Debug is a row observer for several colony structure variables,
-// using the same names as the original BEEHAVE implementation.
+// NurseRatios is a row observer for nurse bee ratios and stats,
+// especially also simple metrics from the BeePop and HoPoMo models.
 //
-// Primarily meant for validation of beecs against BEEHAVE.
+// Primarily meant for comparison of nurse bee numbers.
 type NurseRatios struct {
 	pop      *globals.PopulationStats
 	stores   *globals.Stores

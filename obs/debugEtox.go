@@ -2,10 +2,11 @@ package obs
 
 import (
 	"github.com/fzeitner/nbeecs/globals"
+
 	"github.com/mlange-42/ark/ecs"
 )
 
-// Debug is a row observer for several colony structure variables,
+// DebugEtox is a row observer for several colony structure variables,
 // using the same names as the original BEEHAVE_ecotox implementation.
 //
 // Primarily meant for validation of beecs against BEEHAVE_ecotox.

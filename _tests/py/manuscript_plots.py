@@ -437,10 +437,10 @@ def plot_ColonyStrengthRelative(out_dir, format):
             ref = "Rothamsted2009_etox"
             appday = 189
             appdur = 8
-        file1control = "Nbeecs_testing/" + ref + "/beecs.csv"
-        file1appl = "Nbeecs_testing/" + scenario + "/beecs.csv"
-        file2control = "Nbeecs_testing/" + ref + "/new.csv"
-        file2appl = "Nbeecs_testing/" + scenario + "/new.csv"
+        file1control = base_dir + ref + "/beecs.csv"
+        file1appl = base_dir + scenario + "/beecs.csv"
+        file2control = base_dir + ref + "/new.csv"
+        file2appl = base_dir + scenario + "/new.csv"
         data1Control = pd.read_csv(file1control, sep=r'\s*;\s*', engine='python')
         data1Application = pd.read_csv(file1appl, sep=r'\s*;\s*', engine='python')
         data2Control = pd.read_csv(file2control, sep=r'\s*;\s*', engine='python')
@@ -554,8 +554,8 @@ def plot_NurseRatios(file1, file2, file3, file4, out_dir, format):
         xticks.append(xticks[-1]+dayspermonth[i])
 
     # Add column titles
-    axs[0, 0].set_title("based on beecs data", weight='bold')
-    axs[0, 1].set_title("based on Nbeecs data/simulations", weight='bold')
+    axs[0, 0].set_title("based on beecs simulations", weight='bold')
+    axs[0, 1].set_title("based on nbeecs simulations", weight='bold')
 
     # Calculate global y-max for consistent scaling
     global_ymax = 0
@@ -614,7 +614,7 @@ def plot_NurseRatios(file1, file2, file3, file4, out_dir, format):
     fig.tight_layout()
     fig.subplots_adjust(bottom=0.09)  # Reduce space for legend
 
-    plt.savefig(path.join(out_dir, 'NurseRatios1' + "." + format), dpi=300, transparent=False)
+    plt.savefig(path.join(out_dir, 'NurseRatios' + "." + format), dpi=300, transparent=False)
     plt.close()
 
 
@@ -1103,7 +1103,9 @@ if __name__ == "__main__":
             "Rothamsted2009_multiyear" : 10,
     }
 
-    testfolders = ["default", "default_dimethoate", "Rothamsted2009_fenoxycarb", "Rothamsted2009_multiyear"]
+    base_dir = "_tests/Nbeecs_testing/"
+
+    testfolders = ["default_Nbeecs", "default_dimethoate", "Rothamsted2009_fenoxycarb", "Rothamsted2009_multiyear", "Rothamsted2009"]
 
     folder = testfolders[0]
     fileformats = ["svg", "png", "pdf"]
@@ -1114,10 +1116,10 @@ if __name__ == "__main__":
     if SublethalPlot:
         folder = testfolders[-1]
         plot_multiyear(
-            "Nbeecs_testing/" + folder + "/nbeecs.csv",
-            "Nbeecs_testing/" + folder + "/nbeecsHG.csv",
-            "Nbeecs_testing/" + folder + "/nbeecsHGFood.csv",
-            "Nbeecs_testing/" + folder ,
+            base_dir + folder + "/nbeecs.csv",
+            base_dir + folder + "/nbeecsHG.csv",
+            base_dir + folder + "/nbeecsHGFood.csv",
+            base_dir + folder ,
             format,
             appdays[folder],
             appdur[folder],
@@ -1125,69 +1127,69 @@ if __name__ == "__main__":
         )
     else:
         plot_NurseRatios(
-                    "Nbeecs_testing/" + "default_beecs" + "/beecs.csv",
-                    "Nbeecs_testing/" + "default_beecs" + "/old.csv",
-                    "Nbeecs_testing/" + "Rothamsted2009_beecs" + "/beecs.csv",
-                    "Nbeecs_testing/" + "Rothamsted2009_beecs" + "/old.csv",
-                    "Nbeecs_testing/" + "default_beecs" ,
+                    base_dir + "default_Nbeecs" + "/beecs.csv",
+                    base_dir + "default_Nbeecs" + "/nbeecs.csv",
+                    base_dir + "Rothamsted2009" + "/beecs.csv",
+                    base_dir + "Rothamsted2009" + "/nbeecs.csv",
+                    base_dir + "default_nbeecs" ,
                     format,
                     )
         """
         plot_PopDose(
-                    "Nbeecs_testing/" + folder + "/beecs.csv",
-                    "Nbeecs_testing/" + folder + "/new.csv",
-                    "Nbeecs_testing/" + folder ,
+                    base_dir + folder + "/beecs.csv",
+                    base_dir + folder + "/new.csv",
+                    base_dir + folder ,
                     format,
                     appdays[folder],
                     appdur[folder],
         )
         plot_popstructure(
-                    "Nbeecs_testing/" + folder + "/beecs.csv",
-                    "Nbeecs_testing/" + folder + "/new.csv",
-                    "Nbeecs_testing/" + folder ,
+                    base_dir + folder + "/beecs.csv",
+                    base_dir + folder + "/new.csv",
+                    base_dir + folder ,
                     format,
                     appdays[folder],
                     appdur[folder],
         )
         
         plot_popstructure_ETOX(
-                    "Nbeecs_testing/" + folder + "/beecs.csv",
-                    "Nbeecs_testing/" + folder + "/new.csv",
-                    "Nbeecs_testing/" + folder ,
+                    base_dir + folder + "/beecs.csv",
+                    base_dir + folder + "/new.csv",
+                    base_dir + folder ,
                     format,
                     appdays[folder],
                     appdur[folder],
         )
         plot_popstructure_ETOX_reversed(
-                    "Nbeecs_testing/" + folder + "/beecs.csv",
-                    "Nbeecs_testing/" + folder + "/new.csv",
-                    "Nbeecs_testing/" + folder ,
+                    base_dir + folder + "/beecs.csv",
+                    base_dir + folder + "/new.csv",
+                    base_dir + folder ,
                     format,
                     appdays[folder],
                     appdur[folder],
         )
         plot_popmosaic(
-                    "Nbeecs_testing/" + folder + "/beecs.csv",
-                    "Nbeecs_testing/" + folder + "/new.csv",
-                    "Nbeecs_testing/" + folder ,
+                    base_dir + folder + "/beecs.csv",
+                    base_dir + folder + "/new.csv",
+                    base_dir + folder ,
                     format,
                     appdays[folder],
                     appdur[folder],
         )
         
         plot_BEEHAVElikePopPlot(
-                    "Nbeecs_testing/" + folder + "/beecs.csv",
-                    "Nbeecs_testing/" + folder + "/new.csv",
-                    "Nbeecs_testing/" + folder ,
+                    base_dir + folder + "/beecs.csv",
+                    base_dir + folder + "/new.csv",
+                    base_dir + folder ,
                     format,
                     appdays[folder],
                     appdur[folder],
         )
         
         plot_BEEHAVElikePopPlot_Insetaxes(
-                    "Nbeecs_testing/" + folder + "/beecs.csv",
-                    "Nbeecs_testing/" + folder + "/new.csv",
-                    "Nbeecs_testing/" + folder ,
+                    base_dir + folder + "/beecs.csv",
+                    base_dir + folder + "/new.csv",
+                    base_dir + folder ,
                     format,
                     appdays[folder],
                     appdur[folder],
@@ -1197,7 +1199,7 @@ if __name__ == "__main__":
         else:
             ref = "Rothamsted2009_etox"
         plot_ColonyStrengthRelative(
-                    "Nbeecs_testing/" + folder ,
+                    base_dir + folder ,
                     format,
         )"""
 

@@ -64,8 +64,9 @@ func main() {
 
 	run_beecs := true // switch to run normal and/or nurse beecs
 	if run_beecs {
+		name := "beecsNoFixes"
 		for i := 0; i < 100; i++ {
-			run(app, i, &p, &pe)
+			run(app, i, &p, &pe, name)
 		}
 	}
 	dur := time.Since(start)
@@ -99,8 +100,9 @@ func main() {
 
 	run_beecs2 := true // switch to run normal and/or nurse beecs
 	if run_beecs2 {
+		name := "beecsFixed"
 		for i := 0; i < 100; i++ {
-			run2(app, i, &p, &pe)
+			run(app, i, &p, &pe, name)
 		}
 	}
 	dur = time.Since(start)
@@ -108,10 +110,11 @@ func main() {
 
 	run_nbeecs := true // switch to run normal and/or nurse beecs
 	if run_nbeecs {
+		name := "nbeecsOldNursing"
 		pn.NursingRework.NewNursingLogic = false
 
 		for i := 0; i < 100; i++ {
-			run_nbeecsmodel(app, i, &p, &pe, &pn)
+			run_nbeecsmodel(app, i, &p, &pe, &pn, name)
 		}
 	}
 	dur = time.Since(start)
@@ -119,58 +122,35 @@ func main() {
 
 	run_nbeecs2 := true // switch to run normal and/or nurse beecs
 	if run_nbeecs2 {
+		name := "nbeecs"
 		pn.NursingRework.NewNursingLogic = true
 
 		for i := 0; i < 100; i++ {
-			run_nbeecsmodel2(app, i, &p, &pe, &pn)
+			run_nbeecsmodel(app, i, &p, &pe, &pn, name)
 		}
 	}
 	dur = time.Since(start)
 	fmt.Println(dur)
 }
 
-func run(app *app.App, idx int, params params.Params, paramsEtox params.ParamsEtox) {
+func run(app *app.App, idx int, params params.Params, paramsEtox params.ParamsEtox, filename string) {
 	app = model.DefaultEtox(params, paramsEtox, app)
 
 	app.AddSystem(&reporter.CSV{
 		Observer: &obs.DebugEtox{},
-		File:     fmt.Sprintf("out/beecsWOFixes-%04d.csv", idx),
+		File:     fmt.Sprintf("out/"+filename+"-%04d.csv", idx),
 		Sep:      ";",
 	})
 
 	app.Run()
 }
 
-func run2(app *app.App, idx int, params params.Params, paramsEtox params.ParamsEtox) {
-	app = model.DefaultEtox(params, paramsEtox, app)
-
-	app.AddSystem(&reporter.CSV{
-		Observer: &obs.DebugEtox{},
-		File:     fmt.Sprintf("out/beecs-%04d.csv", idx),
-		Sep:      ";",
-	})
-
-	app.Run()
-}
-
-func run_nbeecsmodel(app *app.App, idx int, params params.Params, paramsEtox params.ParamsEtox, paramsNbeecs params.ParamsNbeecs) {
+func run_nbeecsmodel(app *app.App, idx int, params params.Params, paramsEtox params.ParamsEtox, paramsNbeecs params.ParamsNbeecs, filename string) {
 	app = model.DefaultNbeecsEtox(params, paramsEtox, paramsNbeecs, app)
 
 	app.AddSystem(&reporter.CSV{
 		Observer: &obs.DebugNursingEtox{},
-		File:     fmt.Sprintf("out/old-%04d.csv", idx),
-		Sep:      ";",
-	})
-
-	app.Run()
-}
-
-func run_nbeecsmodel2(app *app.App, idx int, params params.Params, paramsEtox params.ParamsEtox, paramsNbeecs params.ParamsNbeecs) {
-	app = model.DefaultNbeecsEtox(params, paramsEtox, paramsNbeecs, app)
-
-	app.AddSystem(&reporter.CSV{
-		Observer: &obs.DebugNursingEtox{},
-		File:     fmt.Sprintf("out/new-%04d.csv", idx),
+		File:     fmt.Sprintf("out/"+filename+"-%04d.csv", idx),
 		Sep:      ";",
 	})
 

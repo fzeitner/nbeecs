@@ -40,20 +40,20 @@ func DefaultNbeecsEtox(p params.Params, pe params.ParamsEtox, pn params.ParamsNb
 	app.AddSystem(&sys.EggLaying{})            // unchanged to beecs
 	app.AddSystem(&sys.TransitionForagers{})   // unchanged to beecs
 
-	app.AddSystem(&sys.CountPopulation{})  // unchanged to beecs
-	app.AddSystem(&sys.NurseRecruitment{}) // calculates need of nurses based on population dynamics and nursing metrics from the last step; determines available nurses for broodcare and consumption
-	app.AddSystem(&sys.Nursebroodcare{})   // new nurse based brood care process
+	app.AddSystem(&sys.CountPopulationNbeecs{}) // unchanged to beecs
+	app.AddSystem(&sys.NurseRecruitment{})      // calculates need of nurses based on population dynamics and nursing metrics from the last step; determines available nurses for broodcare and consumption
+	app.AddSystem(&sys.Nursebroodcare{})        // new nurse based brood care process
 
-	app.AddSystem(&sys.NewCohorts{})      // unchanged to beecs
-	app.AddSystem(&sys.CountPopulation{}) // unchanged to beecs
+	app.AddSystem(&sys.NewCohorts{})            // unchanged to beecs
+	app.AddSystem(&sys.CountPopulationNbeecs{}) // unchanged to beecs
 
 	app.AddSystem(&sys.ForagingEtox{})          // introduced the uptake of PPP into foragers and the hive through contaminated honey/pollen
 	app.AddSystem(&sys.MortalityForagers{})     // unchanged to beecs
 	app.AddSystem(&sys.MortalityForagersEtox{}) // introduced ETOXMortality as an additional process for foragers after normal foraging mortality, analogous to BEEHAVE_ecotox
 
-	app.AddSystem(&sys.CountPopulation{})      // unchanged to beecs
-	app.AddSystem(&sys.NurseConsumptionEtox{}) // regulates all consumption of honey and pollen with consideration of nurse bee feeding
-	app.AddSystem(&sys.EtoxStoragesNbeecs{})   // regulates in-hive exposure and fate of PPP for nurse centered model logic
+	app.AddSystem(&sys.CountPopulationNbeecs{}) // unchanged to beecs
+	app.AddSystem(&sys.NurseConsumptionEtox{})  // regulates all consumption of honey and pollen with consideration of nurse bee feeding
+	app.AddSystem(&sys.EtoxStoragesNbeecs{})    // regulates in-hive exposure and fate of PPP for nurse centered model logic
 
 	app.AddSystem(&sys.FixedTermination{})
 
