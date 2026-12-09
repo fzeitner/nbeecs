@@ -1,110 +1,33 @@
 """
-Plot Generation with various preset layouts
+Plots of the nbeecs article.
 
-This script provides functions to create high-quality plots comparing simulation
-outputs from different colony simulation models. It generates various visualization
-types including population dynamics, pesticide exposure effects, colony structure,
-and multi-year comparisons.
+Each function creates one figure from aggregated scenario output (the
+'<name>.csv' quantile files written by agg_beecs.py into the scenario folders
+under _tests/scenarios/). Run the script to create the figures:
+
+    python _tests/py/manuscript_plots.py                 # all figures
+    python _tests/py/manuscript_plots.py popdose multiyear --format png
+
+The script finds the scenario folders relative to its own location, so it can
+be run from any working directory. Figures are written into the scenario folder
+they belong to.
 
 Functions
 ---------
-- plot_PopDose: Population sizes with pesticide dose measurements
-- plot_popstructure: Colony population structure over time
-- plot_popstructure_ETOX: Population structure with pesticide exposure data
-- plot_popstructure_ETOX_reversed: Alternative layout with pesticide data
-- plot_ColonyStrengthRelative: Colony strength relative to untreated controls
-- plot_NurseRatios: Nurse bee population dynamics and ratios
-- plot_BEEHAVElikePopPlot: Population structure similar to original BEEHAVE plot format
-- plot_BEEHAVElikePopPlot_Insetaxes: Population plots similar to original BEEHAVE plot with dose inset panels
-- plot_popmosaic: Multi-panel nurse consumption and workload plots
-- plot_multiyear: Multi-year colony dynamics comparison
+- plot_popstructure: Colony population structure over time (beecs vs. nbeecs)
+- plot_pop4panel: Nurse workload, protein factor and nurse food intake
+- plot_NurseRatios: Nurse bee numbers compared to BeePop and HoPoMo estimates
+- plot_popstructure_ETOX: Eight panels with colony structure, PPP in the stores and oral doses
+- plot_popstructure_ETOX_6panel: Six-panel oral dose and colony strength comparison for two scenarios
+- plot_multiyear: Multi-year colony dynamics with sublethal effects
 """
+import argparse
 from os import path
 
 import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
-from mpl_toolkits.axes_grid1.inset_locator import inset_axes
-from matplotlib.patches import ConnectionPatch
-
-def plot_PopDose(file1, file2, out_dir, format, appday, appdur):
-    """
-    Create population plots with pesticide dose measurements for comparison.
-
-    Generates a 3-panel figure showing population dynamics of foragers, in-hive bees,
-    and larvae alongside their mean pesticide oral doses. Comparison between two
-    simulation models.
-
-    Parameters
-    ----------
-    file1 : str
-        Path to CSV file with quantile statistics from first simulation model.
-    file2 : str
-        Path to CSV file with quantile statistics from second simulation model.
-    out_dir : str
-        Directory where the plot will be saved.
-    format : str
-        Output image format (e.g., 'png', 'svg', 'pdf').
-    appday : int
-        Day of pesticide application (0 for no application).
-    appdur : int
-        Duration of pesticide application in days.
-
-    Notes
-    -----
-    - left panels show population counts with 90th percentile values
-    - right panels show mean oral doses (dashed lines, converted to ng)
-    - Models plotted in navy (BEEHAVE) and red (Nbeecs)
-    - Application period shaded in gray
-    - Time axis covers one full year (365 days) with month ticks
-    """
-    data1 = pd.read_csv(file1, sep=r'\s*;\s*', engine='python')
-    data2 = pd.read_csv(file2, sep=r'\s*;\s*', engine='python')
-
-    fig, axs = plt.subplots(nrows= 3, ncols=1, sharex=True,  figsize=(8, 8))
-
-    metrics = [["TotalForagers", "ETOX_Mean_Dose_Forager_mug"], ["TotalIHbees", "ETOX_Mean_Dose_IHbee_mug"], ["TotalLarvae", "ETOX_Mean_Dose_Larvae_mug"]]
-    lab1 = ["Foragers", "IHbees", "Larvae"]
-    lab2 = ["Mean Oral Dose [ng/bee]", "Mean Oral Dose [ng/bee]", "Mean Oral Dose [ng/larva]"]
-    for j in range(3):
-        ax_right = axs[j].twinx()                     
-        ax_right.grid(False)       
-
-        for data, col, model in [
-                    (data1, "navy", "BEEHAVE"),
-                    (data2, "red", "Nbeecs"),
-        ]:
-            q10 = data[metrics[j][0] + "_Q05"]
-            q90 = data[metrics[j][0] + "_Q95"]
-            q50 = data[metrics[j][0] + "_Q50"]
-
-            axs[j].plot(data.ticks, q50, c=col, label=model)
-            axs[j].fill_between(data.ticks, q10, q90, color=col, alpha=0.1)
-
-            dose_q50 = data[metrics[j][1] + "_Q50"] * 1000
-            ax_right.plot(data.ticks, dose_q50,
-                          linestyle="--", color=col,
-                          label=f"{model} dose")
-            
-
-        axs[j].axvspan(appday, appday+appdur, alpha=0.3, color='black', label = 'Application')
-        axs[j].set_ylabel(lab1[j])
-        ax_right.set_ylabel(lab2[j])
-
-    dayspermonth = [31,28,31,30,31,30,31,31,30,31,30,31]
-    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-    labels = months
-    xticks = [0]
-    for i in range(11):
-        xticks.append(xticks[-1]+dayspermonth[i])
-
-    axs[0].set_xlim(0,365)
-    axs[0].set_xticks(xticks, labels, horizontalalignment = "left", fontsize="10")
-    fig.tight_layout()
-
-    plt.savefig(path.join(out_dir, 'plot1' + "." + format), dpi=300, transparent=False)
-    plt.close()
-
+from matplotlib.ticker import FuncFormatter
 
 def plot_popstructure(file1, file2, out_dir, format, appday, appdur):
     """
@@ -170,7 +93,7 @@ def plot_popstructure(file1, file2, out_dir, format, appday, appdur):
     axs[0].set_xticks(xticks, labels, horizontalalignment = "left", fontsize="10")
     fig.tight_layout()
 
-    plt.savefig(path.join(out_dir, 'plot2' + "." + format), dpi=1200, transparent=False)
+    plt.savefig(path.join(out_dir, 'PopStructure' + "." + format), dpi=1200, transparent=False)
     plt.close()
 
 def plot_popstructure_ETOX(file1, file2, out_dir, format, appday, appdur):
@@ -203,6 +126,8 @@ def plot_popstructure_ETOX(file1, file2, out_dir, format, appday, appdur):
     - Dose inset panels show zoomed view of application period
     - Models plotted in navy (BEEHAVE) and red (Nbeecs)
     - Application period shown as shaded region
+    - Dose panels show the month in which the application starts
+    - PPP in-hive: PPP in honey and pollen stores (column PPPInHive_mug), shown in mg
     """
     data1 = pd.read_csv(file1, sep=r'\s*;\s*', engine='python')
     data2 = pd.read_csv(file2, sep=r'\s*;\s*', engine='python')
@@ -223,20 +148,16 @@ def plot_popstructure_ETOX(file1, file2, out_dir, format, appday, appdur):
     for i in range(11):
         xticks.append(xticks[-1]+dayspermonth[i])
 
-    metrics = ["TotalPop", "PPP in-hive", "TotalForagers", "ETOX_Mean_Dose_Forager_mug", "TotalIHbees", "ETOX_Mean_Dose_IHbee_mug", "TotalLarvae","ETOX_Mean_Dose_Larvae_mug" ]
+    metrics = ["TotalPop", "PPPInHive_mug", "TotalForagers", "ETOX_Mean_Dose_Forager_mug", "TotalIHbees", "ETOX_Mean_Dose_IHbee_mug", "TotalLarvae","ETOX_Mean_Dose_Larvae_mug" ]
     lab1 = ["Colony Strength", "PPP in-hive [mg]", "Foragers", "Oral Dose [ng]", "IHbees", "Oral Dose [ng]", "Larvae", "Oral Dose [ng]"]
 
-    adj_scaling = False
-    if out_dir == "Nbeecs_testing/Rothamsted2009_fenoxycarb":
-        adj_scaling = True
-    if adj_scaling:
-        left = xticks[6]
-        right = xticks[7]
-        lab = ["July", ""]
-    else:
-        left = xticks[7]
-        right = xticks[8]
-        lab = ["August", ""]
+    # Dose panels are scaled to the month in which the application starts
+    # (dimethoate: August, fenoxycarb: July)
+    months_full = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+    month = int(np.searchsorted(xticks, appday, side="right") - 1)
+    left = xticks[month]
+    right = xticks[month + 1]
+    lab = [months_full[month], ""]
 
     text = ["a1", "a2", "b1", "b2", "c1", "c2", "d1", "d2"]
     for j in range(len(axs)):
@@ -289,197 +210,158 @@ def plot_popstructure_ETOX(file1, file2, out_dir, format, appday, appdur):
     plt.savefig(path.join(out_dir, 'PopDose' + "." + format), dpi=1200, transparent=False)
     plt.close()
 
-def plot_popstructure_ETOX_reversed(file1, file2, out_dir, format, appday, appdur):
+def plot_popstructure_ETOX_6panel(file1, file2, file3, file4, out_dir, format, appday1, appdur1, appday2, appdur2):
     """
-    Create population structure plots with reversed layout of pesticide data.
+    Create a six-panel figure with oral doses and colony strength for two scenarios.
 
-    Similar to plot_popstructure_ETOX but with dose panels on the left side and
-    population panels on the right. Alternative layout for manuscript figures.
+    Copy of plot_popstructure_ETOX, amended to a 3x2 grid of six panels of equal
+    size. Row 1 shows the oral dose of in-hive bees, row 2 the oral dose of
+    larvae, and row 3 the colony strength. Column 1 shows the dimethoate
+    scenario (folder Berlin_dimethoate), column 2 the fenoxycarb scenario
+    (folder Rothamsted_fenoxycarb), each combining beecs and nbeecs
+    simulation outputs.
 
     Parameters
     ----------
     file1 : str
-        Path to CSV file with quantile statistics from first simulation model.
+        Path to the aggregated beecs CSV file of the dimethoate scenario
+        (folder Berlin_dimethoate).
     file2 : str
-        Path to CSV file with quantile statistics from second simulation model.
+        Path to the aggregated nbeecs CSV file of the dimethoate scenario
+        (folder Berlin_dimethoate).
+    file3 : str
+        Path to the aggregated beecs CSV file of the fenoxycarb scenario
+        (folder Rothamsted_fenoxycarb).
+    file4 : str
+        Path to the aggregated nbeecs CSV file of the fenoxycarb scenario
+        (folder Rothamsted_fenoxycarb).
     out_dir : str
         Directory where the plot will be saved.
     format : str
         Output image format (e.g., 'png', 'svg', 'pdf').
-    appday : int
-        Day of pesticide application (0 for no application).
-    appdur : int
-        Duration of pesticide application in days.
+    appday1 : int
+        Day of the dimethoate application (217, i.e. in August).
+    appdur1 : int
+        Duration of the dimethoate application in days.
+    appday2 : int
+        Day of the fenoxycarb application (189, i.e. in July).
+    appdur2 : int
+        Duration of the fenoxycarb application in days.
 
     Notes
     -----
-    - Eight panels with dose measurements on left, population on right
-    - Opposite layout to plot_popstructure_ETOX for manuscript variety
-    - Same data visualization with alternative panel arrangement
+    - Six panels of equal size in a 3x2 grid
+    - Row 1: oral dose in-hive bees, row 2: oral dose larvae, row 3: colony strength
+    - Column 1: dimethoate scenario, column 2: fenoxycarb scenario
+    - Dose rows are x-scaled to the month of application only, which differs
+      between the scenarios (dimethoate: August, fenoxycarb: July)
+    - Dose row xlabels show the full month name (July/August) plus labeled
+      day-of-month minor ticks (numbers)
+    - Colony strength row covers one full year (365 days) with single-letter
+      month ticks (J F M A M J J A S O N D) at reduced font size
+    - Y-axis labels only in the first column; dose labels break after "Oral Dose"
+    - Legend (beecs-ecotox in navy, nbeecs in red) shown in the upper right
+      edge of the second-row (larvae dose) subplots
+    - Models plotted in navy (BEEHAVE) and red (Nbeecs)
+    - Doses converted from mug to ng
+    - Application period shown as shaded region
     """
     data1 = pd.read_csv(file1, sep=r'\s*;\s*', engine='python')
     data2 = pd.read_csv(file2, sep=r'\s*;\s*', engine='python')
-    
-    fig = plt.figure(figsize=(8, 6))
-    gs = fig.add_gridspec(ncols=2, nrows=4, width_ratios=[0.15, 0.9])
-    axs = []
-    row = 0
-    for i in range(4):
-        axs.append(fig.add_subplot(gs[row, 0]))
-        axs.append(fig.add_subplot(gs[row, 1]))
-        row +=1
+    data3 = pd.read_csv(file3, sep=r'\s*;\s*', engine='python')
+    data4 = pd.read_csv(file4, sep=r'\s*;\s*', engine='python')
+
+    fig, axs = plt.subplots(nrows=3, ncols=2, figsize=(6.3, 4.6), sharey="row", gridspec_kw={"height_ratios": [1, 1, 1.2]})
+    for col in range(2):
+        axs[0, col].sharex(axs[1, col])   # dose rows: days since application
 
     dayspermonth = [31,28,31,30,31,30,31,31,30,31,30,31]
-    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-    labels = months
+    months_letter = list("JFMAMJJASOND")
+    months_full = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
     xticks = [0]
     for i in range(11):
         xticks.append(xticks[-1]+dayspermonth[i])
 
-    metrics = ["PPP in-hive", "TotalPop",  "ETOX_Mean_Dose_Forager_mug", "TotalForagers", "ETOX_Mean_Dose_IHbee_mug", "TotalIHbees", "ETOX_Mean_Dose_Larvae_mug", "TotalLarvae",]
-    lab1 = ["PPP in-hive [mg]", "Colony Strength",  "Oral Dose [ng]","Foragers",  "Oral Dose [ng]", "IHbees", "Oral Dose [ng]","Larvae"]
+    # Dose column names differ slightly between the beecs and nbeecs CSV files
+    # (with/without the "_mug" suffix); both are in mug, so the same conversion
+    # applies. The available variant is resolved per file below.
+    metrics = [["ETOX_Mean_Dose_IHbee_mug", "ETOX_Mean_Dose_IHBee"],
+               ["ETOX_Mean_Dose_Larvae_mug", "ETOX_Mean_Dose_Larvae"],
+               ["TotalPop"]]
+    lab1 = ["Oral Dose\nIn-Hive bees [ng]", "Oral Dose\nLarvae [ng]", "Colony\nStrength"]
+    factors = [1000, 1000, 1] # to convert mug in ng for the dose rows
+    text = ["a1", "a2", "b1", "b2", "c1", "c2"]
 
-    adj_scaling = False
-    if out_dir == "Nbeecs_testing/Rothamsted2009_fenoxycarb":
-        adj_scaling = True
-    if adj_scaling:
-        left = xticks[6]
-        right = xticks[7]
-        lab = ["July", ""]
-    else:
-        left = xticks[7]
-        right = xticks[8]
-        lab = ["August", ""]
+    scenarios = [
+        {"data1": data1, "data2": data2, "appday": appday1, "appdur": appdur1, "title": "Dimethoate\n(toxic to adults)"},
+        {"data1": data3, "data2": data4, "appday": appday2, "appdur": appdur2, "title": "Fenoxycarb\n(toxic to larvae)"},
+    ]
 
-    text = ["a1", "a2", "b1", "b2", "c1", "c2", "d1", "d2"]
-    for j in range(len(axs)):
-        for data, col, model in [
-                    (data1, "navy", "BEEHAVE"),
-                    (data2, "red", "Nbeecs"),
-        ]:
-            if j%2 == 1:
-                factor = 1
-            elif j == 0:
-                factor = 0.001
+    for i, scenario in enumerate(scenarios):
+        # Dose rows are scaled to the month of application only, which differs
+        # between the scenarios (dimethoate: August, fenoxycarb: July)
+        month = int(np.searchsorted(xticks, scenario["appday"], side="right") - 1)
+        left = xticks[month]
+        right = xticks[month + 1]
+        lab = [months_full[month], ""]
+
+        for j in range(3):
+            ax = axs[j, i]
+            for data, col, model in [
+                        (scenario["data1"], "navy", "BEEHAVE"),
+                        (scenario["data2"], "red", "Nbeecs"),
+            ]:
+                metric = next(m for m in metrics[j] if m + "_Q50" in data.columns)
+                q10 = data[metric + "_Q05"] * factors[j]
+                q90 = data[metric + "_Q95"] * factors[j]
+                q50 = data[metric + "_Q50"] * factors[j]
+
+                ax.plot(data.ticks, q50, c=col, label=model)
+                ax.fill_between(data.ticks, q10, q90, color=col, alpha=0.1)
+
+            ax.axvspan(scenario["appday"], scenario["appday"] + scenario["appdur"],
+                       alpha=0.1, color='black', label='Application')
+            ax.set_ylim(0, )
+            if i == 0:
+                ax.set_ylabel(lab1[j])
             else:
-                factor = 1000 # to convert mug in ng
-            q10 = data[metrics[j] + "_Q05"] * factor
-            q90 = data[metrics[j] + "_Q95"] * factor
-            q50 = data[metrics[j] + "_Q50"] * factor
+                ax.set_ylabel("")
+            ax.text(0.02, 0.85, text[j*2 + i], weight = 'bold', transform=ax.transAxes)
 
-            axs[j].plot(data.ticks, q50, c=col, label=model)
-            axs[j].fill_between(data.ticks, q10, q90, color=col, alpha=0.1)
-         
-        if j%2 == 1:
-            axs[j].set_xlim(0,365)
-            axs[j].axvspan(appday, appday + appdur,alpha=0.1, color='black',label='Application')
-            axs[j].set_ylim(0, ) 
-            axs[j].set_xticks(xticks, labels = "")
-            axs[j].set_ylabel(lab1[j])          
-            axs[j].yaxis.tick_right()
-            axs[j].yaxis.set_label_position("right")
-            #axs[j].spines["left"].set_visible(False)
-            axs[j].spines["right"].set_visible(True)
-            #axs[j].patch.set_edgecolor('black')
-            #axs[j].patch.set_linewidth(1.2)
-            axs[j].tick_params(axis='y', which='both', direction='out', pad=2)
-            axs[j].text(0.02, 0.85, text[int(j)], weight = 'bold', transform=axs[j].transAxes)
-        else:
-            axs[j].set_xlim([left,right])
-            axs[j].set_xticks([left, right], labels = "")
+            if j < 2:
+                # dose rows: x-axis covers the month of application only,
+                # with labeled day-of-month minor ticks (month label kept)
+                ax.set_xlim(left, right)
+                minor = list(range(left + 5, right, 5))
+                ax.set_xticks(minor, minor=True)
+                ax.set_xticklabels([str(d - left) for d in minor], minor=True)
+                ax.tick_params(axis='x', which='minor', labelsize=6)
+                ax.tick_params(axis='x', which='major', pad = 8)
+                if j == 1 or j == 0:
+                    ax.set_xticks([left, right], lab, horizontalalignment = "left")
+                    #ax.set_xticklabels(lab,horizontalalignment = "left", labelpad = 5)
 
-            axs[j].axvspan(appday, appday+appdur, alpha=0.1, color='black', label = 'Application')
-            axs[j].set_ylim(0, ) 
-            axs[j].set_ylabel(lab1[j])
-            axs[j].text(0.7, 0.85, text[j], weight = 'bold', transform=axs[j].transAxes)
+                else:
+                    ax.set_xticks([left, right], labels = "")
+            else:
+                # colony strength row: full year
+                ax.set_xlim(0, 365)
+                ax.set_xticks(xticks, months_letter, horizontalalignment = "left", fontsize="8")
 
-
-
-    axs[-1].set_xticks(xticks, labels, horizontalalignment = "left",)# fontsize="10")
-    axs[-2].set_xticks([left, right], lab, horizontalalignment = "left")
-
+        axs[0, i].set_title(scenario["title"], weight='bold', fontsize= "10")
+    for ax in axs[2]:
+        ax.yaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x/1000:g}"))
+    axs[2, 0].set_ylabel("Colony strength\n[× 1000]")
+    fig.align_ylabels(axs[:, 0])
     fig.tight_layout()
 
-    plt.savefig(path.join(out_dir, 'PopDose_reversed' + "." + format), dpi=1200, transparent=False)
-    plt.close()
+    # legend in the upper right edge of the second-row (larvae dose) subplots
+    handles, _ = axs[1, 0].get_legend_handles_labels()
+    model_handles = handles[:2] # the two model lines (Application patch follows)
+    axs[1, 0].legend(model_handles, ["beecs-ecotox", "nbeecs"],
+                           loc='upper right', frameon=False, fontsize="8")
 
-def plot_ColonyStrengthRelative(out_dir, format):
-    """
-    Create colony strength plots relative to untreated controls.
-
-    Generates a 2-panel figure showing colony strength as percentage of control
-    for different pesticide application scenarios, comparing two simulation models.
-
-    Parameters
-    ----------
-    out_dir : str
-        Directory where the plot will be saved.
-    format : str
-        Output image format (e.g., 'png', 'svg', 'pdf').
-
-    Notes
-    -----
-    - Panel A: Dimethoate application scenario
-    - Panel B: Fenoxycarb application scenario
-    - Both panels show treated colony strength as percentage of control
-    - Models plotted in navy (BEEHAVE) and red (Nbeecs)
-    - Application period shaded in gray
-    - Panel labels: A and B
-    """
-    fig, axs = plt.subplots(nrows= 1, ncols=2, sharey=True,  figsize=(8, 3))
-
-    for i, scenario in enumerate(["default_dimethoate", "Rothamsted2009_fenoxycarb"]):
-        if scenario == "default_dimethoate":
-            ref = "default_etox"
-            appday = 217
-            appdur = 9
-        else:
-            ref = "Rothamsted2009_etox"
-            appday = 189
-            appdur = 8
-        file1control = base_dir + ref + "/beecs.csv"
-        file1appl = base_dir + scenario + "/beecs.csv"
-        file2control = base_dir + ref + "/new.csv"
-        file2appl = base_dir + scenario + "/new.csv"
-        data1Control = pd.read_csv(file1control, sep=r'\s*;\s*', engine='python')
-        data1Application = pd.read_csv(file1appl, sep=r'\s*;\s*', engine='python')
-        data2Control = pd.read_csv(file2control, sep=r'\s*;\s*', engine='python')
-        data2Application = pd.read_csv(file2appl, sep=r'\s*;\s*', engine='python')
-        data1 = [data1Control, data1Application]
-        data2 = [data2Control, data2Application]
-
-
-        metrics = ["TotalPop", ]
-        lab1 = "Colony Strength [%] of control"
-        for data, col, model in [
-                        (data1, "navy", "BEEHAVE"),
-                        (data2, "red", "Nbeecs"),
-        ]:
-            q50 = data[1][metrics[0] + "_Q50"]/data[0][metrics[0] + "_Q50"] * 100
-
-            axs[i].plot(data[0].ticks, q50, c=col, label=model)   
-
-        axs[i].axvspan(appday, appday+appdur, alpha=0.3, color='black', label = 'Application')
-        axs[0].set_ylabel(lab1)
-        axs[i].set_ylim(0, None)
-
-        dayspermonth = [31,28,31,30,31,30,31,31,30,31,30,31]
-        months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-        labels = months
-        xticks = [0]
-        for j in range(11):
-            xticks.append(xticks[-1]+dayspermonth[j])
-
-        axs[i].set_xlim(0,365)
-        axs[i].set_xticks(xticks, labels, horizontalalignment = "left", fontsize="10")
-        text = "A"
-        if scenario == "Rothamsted2009_fenoxycarb":
-            text = "B"
-        axs[i].text(0.9, 0.95, text, weight = 'bold', transform=axs[i].transAxes)
-
-    fig.tight_layout()
-
-    plt.savefig(path.join(out_dir, 'plot6' + "." + format), dpi=300, transparent=False)
+    plt.savefig(path.join(out_dir, 'PopDose_6panel' + "." + format), dpi=1200, transparent=False)
     plt.close()
 
 def plot_NurseRatios(file1, file2, file3, file4, out_dir, format):
@@ -617,308 +499,9 @@ def plot_NurseRatios(file1, file2, file3, file4, out_dir, format):
     plt.savefig(path.join(out_dir, 'NurseRatios' + "." + format), dpi=300, transparent=False)
     plt.close()
 
-
-def plot_BEEHAVElikePopPlot(file1, file2, out_dir, format, appday, appdur):
+def plot_pop4panel(file1, file2, out_dir, format, appday, appdur):
     """
-    Create population plots similar to reference model format.
-
-    Generates a 2-panel figure showing comprehensive population structure with
-    caste-specific dynamics, comparing two simulation models in a layout similar
-    to a reference simulation framework.
-
-    Parameters
-    ----------
-    file1 : str
-        Path to CSV file with quantile statistics from first simulation model.
-    file2 : str
-        Path to CSV file with quantile statistics from second simulation model.
-    out_dir : str
-        Directory where the plot will be saved.
-    format : str
-        Output image format (e.g., 'png', 'svg', 'pdf').
-    appday : int
-        Day of pesticide application (0 for no application).
-    appdur : int
-        Duration of pesticide application in days.
-
-    Notes
-    -----
-    - Upper panel: First model, lower panel: Second model
-    - Seven castes shown: Adults, Foragers, IHbees, Pupae, Larvae, Eggs, Brood
-    - Central legend area with horizontal layout
-    - Application period shaded in gray
-    """
-    data1 = pd.read_csv(file1, sep=r'\s*;\s*', engine='python')
-    data2 = pd.read_csv(file2, sep=r'\s*;\s*', engine='python')
-
-    fig = plt.figure(figsize=(8, 6))
-        
-    gs = fig.add_gridspec(nrows=3, ncols=1,
-                          height_ratios=[1, 0.1, 1],
-                          )          
-
-    ax_top    = fig.add_subplot(gs[0, 0])   
-    ax_legend = fig.add_subplot(gs[1, 0])   
-    ax_bot    = fig.add_subplot(gs[2, 0])   
-
-    ax_legend.axis('off')
-
-
-    CB_color_cycle = ["#174163", "#df7103", "#45AA41",
-                  '#f781bf', "#81431e", '#984ea3',
-                  "#000000", '#e41a1c', '#dede00']
-
-    plot_cfg = [
-        (data1, ax_top, "BEEHAVE"),
-        (data2, ax_bot, "nbeecs")
-    ]
-
-    legend_handles = None
-    legend_labels  = None
-
-    ylim = 0.
-
-    for data, ax, model in plot_cfg:
-        h1 = ax.plot(data.ticks, data['TotalAdults_Q50'],
-                     c=CB_color_cycle[6], label='Adults')[0]
-        h2 = ax.plot(data.ticks, data['TotalForagers_Q50'],
-                     c=CB_color_cycle[2], label='Foragers')[0]
-        h3 = ax.plot(data.ticks, data['TotalIHbees_Q50'],
-                     c=CB_color_cycle[1], label='IHbees')[0]
-        h4 = ax.plot(data.ticks, data['TotalPupae_Q50'],
-                     c=CB_color_cycle[4], label='Pupae')[0]
-        h5 = ax.plot(data.ticks, data['TotalLarvae_Q50'],
-                     c=CB_color_cycle[8], label='Larvae')[0]
-        h6 = ax.plot(data.ticks, data['TotalEggs_Q50'],
-                     c=CB_color_cycle[0], label='Eggs')[0]
-        h7 = ax.plot(data.ticks, data['TotalBrood_Q50'],
-                     c=CB_color_cycle[5], label='Brood')[0]
-
-        if legend_handles is None:
-            legend_handles = [h1, h2, h3, h4, h5, h6, h7]
-
-        ax.text(0.03, 0.9, model, weight = 'bold', transform=ax.transAxes)
-
-        ax.axvspan(appday, appday + appdur,
-                   alpha=0.3, color='black',
-                   label='Application')
-
-        ylim = max(ylim, max(data['TotalAdults_Q50'])*1.05)
-        #ax.set_ylabel("Individuals [-]", fontsize=12)
-        ax.set_ylim(0, ylim)
-
-    dayspermonth = [31,28,31,30,31,30,31,31,30,31,30,31]
-    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-
-    xticks = [0]
-    for d in dayspermonth[:-1]:          
-        xticks.append(xticks[-1] + d)
-    
-    ax_bot.set_xlim(0, 365)
-    ax_bot.set_xticks(xticks, months,
-                       horizontalalignment='left')
-    
-    ax_top.set_xlim(0, 365)
-    ax_top.set_xticks(xticks, labels= ())
-    
-    legend_labels = [txt.get_label() for txt in legend_handles]
-    fig.legend(legend_handles, legend_labels,
-            loc='center',
-            ncol=7,                     
-            frameon=False,
-            fontsize='small',
-            borderaxespad=0.)
-    
-    fig.tight_layout(rect=[0, 0, 1, 1])
-    plt.savefig(path.join(out_dir, 'plot3' + "." + format), dpi=1200, transparent=False)
-    plt.close(fig)
-
-def plot_BEEHAVElikePopPlot_Insetaxes(file1, file2, out_dir, format, appday, appdur):
-    """
-    Create population plots with inset dose panels.
-
-    Similar to plot_BEEHAVElikePopPlot but adds inset panels showing pesticide
-    oral dose measurements for foragers, in-hive bees, and larvae during the
-    application period.
-
-    Parameters
-    ----------
-    file1 : str
-        Path to CSV file with quantile statistics from first simulation model.
-    file2 : str
-        Path to CSV file with quantile statistics from second simulation model.
-    out_dir : str
-        Directory where the plot will be saved.
-    format : str
-        Output image format (e.g., 'png', 'svg', 'pdf').
-    appday : int
-        Day of pesticide application (0 for no application).
-    appdur : int
-        Duration of pesticide application in days.
-
-    Notes
-    -----
-    - Two main panels showing population structure for each model
-    - Inset panels in upper right corner show oral doses during application period
-    - Dose panels aligned with main time axis using connection patches
-    - Inset shows Forager, IHbee, and Larvae oral doses (ng)
-    - Y-axis on inset positioned on right side
-    - Adapted time window for different scenarios (July/August)
-    """
-    data1 = pd.read_csv(file1, sep=r'\s*;\s*', engine='python')
-    data2 = pd.read_csv(file2, sep=r'\s*;\s*', engine='python')
-
-    adj_scaling = False
-    if out_dir == "Nbeecs_testing/Rothamsted2009_fenoxycarb":
-        adj_scaling = True
-
-    fig = plt.figure(figsize=(8, 6))
-        
-    gs = fig.add_gridspec(nrows=3, ncols=1,
-                          height_ratios=[1, 0.05, 1],
-                          )          
-
-    ax_top    = fig.add_subplot(gs[0, 0])   
-    ax_legend = fig.add_subplot(gs[1, 0])   
-    ax_bot    = fig.add_subplot(gs[2, 0])   
-
-    ax_legend.axis('off')
-
-    dayspermonth = [31,28,31,30,31,30,31,31,30,31,30,31]
-    months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
-    xticks = [0]
-    for d in dayspermonth[:-1]:          
-        xticks.append(xticks[-1] + d)
-
-
-    CB_color_cycle = ["#174163", "#df7103", "#45AA41",
-                  '#f781bf', "#81431e", '#984ea3',
-                  "#000000", '#e41a1c', '#dede00']
-
-    plot_cfg = [
-        (data1, ax_top, "BEEHAVE"),
-        (data2, ax_bot, "nbeecs")
-    ]
-
-    legend_handles = None
-    legend_labels  = None
-
-    for data, ax, model in plot_cfg:
-        h1 = ax.plot(data.ticks, data['TotalAdults_Q50'],
-                     c=CB_color_cycle[6], label='Adults')[0]
-        h2 = ax.plot(data.ticks, data['TotalForagers_Q50'],
-                     c=CB_color_cycle[2], label='Foragers')[0]
-        h3 = ax.plot(data.ticks, data['TotalIHbees_Q50'],
-                     c=CB_color_cycle[1], label='IHbees')[0]
-        h4 = ax.plot(data.ticks, data['TotalPupae_Q50'],
-                     c=CB_color_cycle[4], label='Pupae')[0]
-        h5 = ax.plot(data.ticks, data['TotalLarvae_Q50'],
-                     c=CB_color_cycle[8], label='Larvae')[0]
-        h6 = ax.plot(data.ticks, data['TotalEggs_Q50'],
-                     c=CB_color_cycle[0], label='Eggs')[0]
-        h7 = ax.plot(data.ticks, data['TotalBrood_Q50'],
-                     c=CB_color_cycle[5], label='Brood')[0]
-        
-        ax.text(0.03, 0.9, model, weight = 'bold', transform=ax.transAxes)
-
-        if legend_handles is None:
-            legend_handles = [h1, h2, h3, h5, h4, h6, h7,]
-
-        ax.axvspan(appday, appday + appdur,
-                   alpha=0.3, color='black',
-                   label='Application')
-
-        ax.set_ylabel("Individuals [-]", fontsize=12)
-        if adj_scaling:# and model == "nbeecs":
-            ax.set_ylim(0, 30000)
-        else:
-            ax.set_ylim(0, None)
-
-
-
-        inset = inset_axes(ax,
-                           width="30%",   
-                           height="40%",  
-                           loc='upper right',
-                           borderpad=0)   
-
-        if adj_scaling:
-            left = xticks[6]
-            right = xticks[7]
-        else:
-            left = xticks[7]
-            right = xticks[8]
-
-        inset.set_xlim([left, right])
-        #inset.set_xticks([xticks[7], xticks[8]], ["August", ""], horizontalalignment= "left")          
-        inset.set_xticks([left, right], ["",""])
-
-        for metric, col in [("ETOX_Mean_Dose_Forager_mug_Q50", CB_color_cycle[2]),
-                            ("ETOX_Mean_Dose_IHbee_mug_Q50", CB_color_cycle[1]), 
-                            ("ETOX_Mean_Dose_Larvae_mug_Q50", CB_color_cycle[8])]:
-
-            inset.plot(data.ticks, data[metric]*1000,
-                        color=col, linewidth=1., linestyle = "--",
-                        label=metric.replace("_Q50", ""))
-            
-            inset.axvspan(appday, appday + appdur,
-                   alpha=0.1, color='black',
-                   label='Application')
-            
-        inset.set_ylim(0, ) 
-        inset.set_ylabel("Oral Dose [ng]")          
-        inset.yaxis.tick_right()
-        inset.yaxis.set_label_position("right")
-        inset.spines["left"].set_visible(False)
-        inset.spines["right"].set_visible(True)
-        inset.patch.set_edgecolor('black')
-        inset.patch.set_linewidth(1.2)
-        inset.tick_params(axis='y', which='both', direction='out', pad=2)
-
-        conn_left = ConnectionPatch(
-            xyA=(left, 0),               
-            coordsA=inset.transData,
-            xyB=(left, 0),               
-            coordsB=ax.transData,
-            linewidth=0.6,                 
-            color='black',
-            linestyle=':')
-
-        conn_right = ConnectionPatch(
-            xyA=(right, 0),
-            coordsA=inset.transData,
-            xyB=(right, 0),
-            coordsB=ax.transData,
-            linewidth=0.6,
-            color='black',
-            linestyle=':')
-
-        fig.add_artist(conn_left)
-        fig.add_artist(conn_right)
-
-
-    ax_bot.set_xlim(0, 365)
-    ax_bot.set_xticks(xticks, months,
-                       horizontalalignment='left')
-    
-    ax_top.set_xlim(0, 365)
-    ax_top.set_xticks(xticks, labels= ())
-    
-    legend_labels = [txt.get_label() for txt in legend_handles]
-    fig.legend(legend_handles, legend_labels,
-            loc='center',
-            ncol=8,                     
-            frameon=False,
-            fontsize='small',
-            borderaxespad=0.)
-    
-    fig.tight_layout(rect=[0, 0, 0.95, 1])
-    plt.savefig(path.join(out_dir, 'plot4' + "." + format), dpi=300, transparent=False)
-    plt.close(fig)
-
-def plot_popmosaic(file1, file2, out_dir, format, appday, appdur):
-    """
-    Create nurse consumption and workload mosaic plots.
+    Create nurse consumption and workload plots.
 
     Generates a 2x2 panel figure showing nurse bee workload, protein factors,
     pollen intake, and honey intake, comparing two simulation models.
@@ -945,6 +528,8 @@ def plot_popmosaic(file1, file2, out_dir, format, appday, appdur):
     - Models plotted in navy (model 1) and red (model 2)
     - Application period shaded if appday > 0
     - Panel labels: a, b, c, d
+    - Metrics missing from a file are skipped: beecs has no NurseWorkLoad, and its
+      nurse intake columns are the static per-worker consumption rates of beecs
     """
     data1 = pd.read_csv(file1, sep=r'\s*;\s*', engine='python')
     data2 = pd.read_csv(file2, sep=r'\s*;\s*', engine='python')
@@ -957,10 +542,13 @@ def plot_popmosaic(file1, file2, out_dir, format, appday, appdur):
     
     for i in range(2):
         for j in range(2):
+            metric = metrics[i*2+j]
             for data, col, model in [
                 (data1, "navy", "beecs"),
                 (data2, "red", "Nbeecs"),
             ]:
+                if metric + "_Q50" not in data.columns:
+                    continue  # e.g. beecs has no NurseWorkLoad
                 q10 = data[metrics[i*2+j] + "_Q05"]
                 q90 = data[metrics[i*2+j] + "_Q95"]
                 q50 = data[metrics[i*2+j] + "_Q50"]
@@ -968,7 +556,8 @@ def plot_popmosaic(file1, file2, out_dir, format, appday, appdur):
                 axs[i][j].plot(data.ticks, q50, c=col, label=model)
                 axs[i][j].fill_between(data.ticks, q10, q90, color=col, alpha=0.1)
 
-            axs[i][j].set_ylim(0, 1.05*max(max(data1[metrics[i*2+j]+"_Q95"]), max(data2[metrics[i*2+j]+"_Q95"])))
+            ymax = max(data[metric + "_Q95"].max() for data in (data1, data2) if metric + "_Q95" in data.columns)
+            axs[i][j].set_ylim(0, 1.05*ymax)
             axs[i][j].set_ylabel(labels[i*2+j],)# fontsize="12")
             if appday > 0:
                 axs[i][j].axvspan(appday, appday+appdur, alpha=0.1, color='black', label = 'Application')
@@ -1069,7 +658,7 @@ def plot_multiyear(file1, file2, file3, out_dir, format, appday, appdur, multiye
             xticks.append(xticks[-1]+dayspermonth[i%12])
         labels = multiyear * months
         if appday != 0:
-            for i in range(365*2, 365*multiyear, 365):
+            for i in range(365*2, 365*multiyear, 365):  # exposure starts in year 3 (SpinupPhase = 2)
                 ax.axvspan(i+appday, i+appday+appdur, alpha=0.2, color='black', label = 'Application')
 
 
@@ -1080,127 +669,92 @@ def plot_multiyear(file1, file2, file3, out_dir, format, appday, appdur, multiye
 
     fig.tight_layout()
 
-    plt.savefig(path.join(out_dir, 'plot5' + "." + format), dpi = 1200)
+    plt.savefig(path.join(out_dir, 'Multiyear' + "." + format), dpi = 1200)
     plt.close()
+
+SCENARIO_DIR = path.normpath(path.join(path.dirname(path.abspath(__file__)), "..", "scenarios"))
+
+# Pesticide application (day of the year, duration in days) of the scenarios.
+# Only used to shade the application period; must match the scenario's main.go.
+APPLICATION = {
+    "Berlin_dimethoate": (217, 9),
+    "Rothamsted_fenoxycarb": (189, 8),
+    "Rothamsted_multiyear": (182, 30),
+}
+
+
+def _csv(scenario, name):
+    return path.join(SCENARIO_DIR, scenario, name + ".csv")
+
+
+def _out(scenario):
+    return path.join(SCENARIO_DIR, scenario)
+
+
+def fig_popstructure(fmt):
+    plot_popstructure(_csv("Berlin_control", "beecs"), _csv("Berlin_control", "nbeecs"),
+                      _out("Berlin_control"), fmt, 0, 0)
+
+
+def fig_pop4panel(fmt):
+    plot_pop4panel(_csv("Berlin_control", "beecs"), _csv("Berlin_control", "nbeecs"),
+                   _out("Berlin_control"), fmt, 0, 0)
+
+
+def fig_nurseratios(fmt):
+    plot_NurseRatios(_csv("Berlin_control", "beecs"), _csv("Berlin_control", "nbeecs"),
+                     _csv("Rothamsted_control", "beecs"), _csv("Rothamsted_control", "nbeecs"),
+                     _out("Berlin_control"), fmt)
+
+
+def fig_popdose(fmt):
+    for scenario in ["Berlin_dimethoate", "Rothamsted_fenoxycarb"]:
+        appday, appdur = APPLICATION[scenario]
+        plot_popstructure_ETOX(_csv(scenario, "beecs"), _csv(scenario, "nbeecs"),
+                               _out(scenario), fmt, appday, appdur)
+
+
+def fig_popdose_6panel(fmt):
+    plot_popstructure_ETOX_6panel(
+        _csv("Berlin_dimethoate", "beecs"), _csv("Berlin_dimethoate", "nbeecs"),
+        _csv("Rothamsted_fenoxycarb", "beecs"), _csv("Rothamsted_fenoxycarb", "nbeecs"),
+        _out("Berlin_dimethoate"), fmt,
+        *APPLICATION["Berlin_dimethoate"], *APPLICATION["Rothamsted_fenoxycarb"])
+
+
+def fig_multiyear(fmt):
+    scenario = "Rothamsted_multiyear"
+    appday, appdur = APPLICATION[scenario]
+    plot_multiyear(_csv(scenario, "nbeecs"), _csv(scenario, "nbeecs_PFNexposed"),
+                   _csv(scenario, "nbeecs_MaxPollenRed"), _out(scenario), fmt,
+                   appday, appdur, 10)  # 10 = number of years shown
+
+# add more figures here, if you wanted to create different plots. Just make sure that the necessary beecs/nbeecs.csv
+# files with the necessary aggregated metrics are present in the scenario you intend to plot.
+# You may also need to create new fig_... functions as seen above or adjust these to suit your needs.
+FIGURES = { # template list for all plots that are to be created
+    "popstructure": (fig_popstructure, "Berlin_control/PopStructure"),
+    "pop4panel": (fig_pop4panel, "Berlin_control/ConsumptionSubplots"),
+    "nurseratios": (fig_nurseratios, "Berlin_control/NurseRatios (+ Rothamsted_control)"),
+    "popdose": (fig_popdose, "Berlin_dimethoate/PopDose, Rothamsted_fenoxycarb/PopDose"),
+    "popdose_6panel": (fig_popdose_6panel, "Berlin_dimethoate/PopDose_6panel (+ Rothamsted_fenoxycarb)"),
+    "multiyear": (fig_multiyear, "Rothamsted_multiyear/Multiyear"),
+}
 
 
 if __name__ == "__main__":
-    ### change test folder and day of application manually here, applicationday is only relevant for 
-    ### adding a visual indicator in plots, does not change anything regarding the results
-    appdays = {"default_Nbeecs" : 0,  # appday = 0 for no application
-            "default_dimethoate": 217, 
-            "Rothamsted2009_fenoxycarb": 189, 
-            "Rothamsted2009_multiyear" : 189,
-    }
-    multiyear_app = {"default_Nbeecs" : 1,  
-            "default_dimethoate": 1, 
-            "Rothamsted2009_fenoxycarb": 1, 
-            "Rothamsted2009_multiyear" : 5,
-    }
-    appdur = {"default_Nbeecs" : 0,  
-            "default_dimethoate": 9, 
-            "Rothamsted2009_fenoxycarb": 8, 
-            "Rothamsted2009_multiyear" : 10,
-    }
+    parser = argparse.ArgumentParser(
+        description="Create the figures of the nbeecs article from aggregated scenario output.",
+        epilog="Figures: " + "; ".join(f"{k} -> {v[1]}" for k, v in FIGURES.items()))
+    parser.add_argument("figures", nargs="*", metavar="FIGURE",
+                        help="figures to create (default: all): " + ", ".join(FIGURES))
+    parser.add_argument("--format", default="pdf", choices=["pdf", "png", "svg"],
+                        help="output format (default: pdf)")
+    args = parser.parse_args()
+    unknown = [f for f in args.figures if f not in FIGURES]
+    if unknown:
+        parser.error(f"unknown figure(s): {', '.join(unknown)}; choose from {', '.join(FIGURES)}")
 
-    base_dir = "_tests/Nbeecs_testing/"
-
-    testfolders = ["default_Nbeecs", "default_dimethoate", "Rothamsted2009_fenoxycarb", "Rothamsted2009_multiyear", "Rothamsted2009"]
-
-    folder = testfolders[0]
-    fileformats = ["svg", "png", "pdf"]
-    format = fileformats[-1]
-    
-    SublethalPlot = False
-
-    if SublethalPlot:
-        folder = testfolders[-1]
-        plot_multiyear(
-            base_dir + folder + "/nbeecs.csv",
-            base_dir + folder + "/nbeecsHG.csv",
-            base_dir + folder + "/nbeecsHGFood.csv",
-            base_dir + folder ,
-            format,
-            appdays[folder],
-            appdur[folder],
-            multiyear_app[folder],
-        )
-    else:
-        plot_NurseRatios(
-                    base_dir + "default_Nbeecs" + "/beecs.csv",
-                    base_dir + "default_Nbeecs" + "/nbeecs.csv",
-                    base_dir + "Rothamsted2009" + "/beecs.csv",
-                    base_dir + "Rothamsted2009" + "/nbeecs.csv",
-                    base_dir + "default_nbeecs" ,
-                    format,
-                    )
-        """
-        plot_PopDose(
-                    base_dir + folder + "/beecs.csv",
-                    base_dir + folder + "/new.csv",
-                    base_dir + folder ,
-                    format,
-                    appdays[folder],
-                    appdur[folder],
-        )
-        plot_popstructure(
-                    base_dir + folder + "/beecs.csv",
-                    base_dir + folder + "/new.csv",
-                    base_dir + folder ,
-                    format,
-                    appdays[folder],
-                    appdur[folder],
-        )
-        
-        plot_popstructure_ETOX(
-                    base_dir + folder + "/beecs.csv",
-                    base_dir + folder + "/new.csv",
-                    base_dir + folder ,
-                    format,
-                    appdays[folder],
-                    appdur[folder],
-        )
-        plot_popstructure_ETOX_reversed(
-                    base_dir + folder + "/beecs.csv",
-                    base_dir + folder + "/new.csv",
-                    base_dir + folder ,
-                    format,
-                    appdays[folder],
-                    appdur[folder],
-        )
-        plot_popmosaic(
-                    base_dir + folder + "/beecs.csv",
-                    base_dir + folder + "/new.csv",
-                    base_dir + folder ,
-                    format,
-                    appdays[folder],
-                    appdur[folder],
-        )
-        
-        plot_BEEHAVElikePopPlot(
-                    base_dir + folder + "/beecs.csv",
-                    base_dir + folder + "/new.csv",
-                    base_dir + folder ,
-                    format,
-                    appdays[folder],
-                    appdur[folder],
-        )
-        
-        plot_BEEHAVElikePopPlot_Insetaxes(
-                    base_dir + folder + "/beecs.csv",
-                    base_dir + folder + "/new.csv",
-                    base_dir + folder ,
-                    format,
-                    appdays[folder],
-                    appdur[folder],
-        )
-        if folder == "default_dimethoate":
-            ref = "default_etox"
-        else:
-            ref = "Rothamsted2009_etox"
-        plot_ColonyStrengthRelative(
-                    base_dir + folder ,
-                    format,
-        )"""
-
-
+    for name in args.figures or list(FIGURES):
+        print(f"Creating {name} ({FIGURES[name][1]}, {args.format})")
+        FIGURES[name][0](args.format)

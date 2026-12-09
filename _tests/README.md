@@ -1,9 +1,28 @@
-# Validation
+# Simulations, validation and analysis scripts
+
+| Folder | Content |
+|---|---|
+| `scenarios/<scenario>/` | Simulation scenarios of the nbeecs article (see the main [README](../README.md#running-the-simulations)) |
+| `default/`, `defaultEtox/` | Validation of beecs / beecs-ecotox against BEEHAVE / BEEHAVEecotox (below) |
+| `py/` | `agg_beecs.py` (aggregation of runs into quantiles), `manuscript_plots.py` (article figures), `agg_netlogo.py` and `plot_quantiles.py` (verification of the computer model against the NetLogo version) |
+| `LarvalConsumptionFits/` | Jupyter notebook with the larval consumption fits (needs `scipy`, see `requirements.txt`) |
+
+Workflow:
+
+1. Run a scenario **from inside its folder**: `cd _tests/scenarios/<scenario> && go run .`
+   Raw output goes to `./out/<name>-<run>.csv`.
+2. Aggregate: `python _tests/py/agg_beecs.py [scenario ...]` (default: all scenarios).
+   This writes `<name>.csv` into the scenario folder.
+3. Plot: `python _tests/py/manuscript_plots.py [figure ...] [--format pdf|png|svg]` (default: all figures).
+   The Python scripts can be run from any working directory.
+
+See the main [README](../README.md) for the figure → scenario → plot function table and notes on random seeds.
+
+# Validation against BEEHAVE
 
 Validation of the beecs implementation against the original [BEEHAVE](https://beehave-model.net) (above) and [BEEHAVE_ecotox](https://onlinelibrary.wiley.com/doi/full/10.1002/etc.5467) (below) models.
 
 The plots below show simulation results for one year. Lines are medians of 100 simulations, areas are 5% and 95% quantiles. 
-Plots against BEEHAVE_ecotox can be found in the defaultEtox folder, they might also still be added here soon.
 
 ## Colony structure
 
@@ -18,9 +37,11 @@ Plots against BEEHAVE_ecotox can be found in the defaultEtox folder, they might 
 ![HoneyEnergyStore](https://github.com/user-attachments/assets/0300e386-1a15-4609-b95c-94bc3cd7a2c5)
 ![PollenStore_g](https://github.com/user-attachments/assets/c486904f-d7b0-4359-b90c-77f044b62317)
 
-# Validation against BEEHAVE_ecotox
+# Validation against BEEHAVEecotox
 
-The NetLogo model version that was used to create the simulation data can be found in the [defaultEtox](https://github.com/fzeitner/beecs-ecotox/tree/main/_tests/defaultEtox) folder.
+The NetLogo model version that was used to create the simulation data can be found in the [beecs-ecotox](https://github.com/fzeitner/beecs-ecotox/tree/main/_tests/defaultEtox) project.
+
+Plots against BEEHAVEecotox can also be found in the defaultEtox folder of this project.
 
 ## Colony structure
 

@@ -5,3 +5,15 @@
 *.svg
 *.pdf
 /out/
+
+# Simulation raw output (written by each scenario's main.go into ./out/)
+out/
+Out/
+
+# Python / Jupyter / VScode
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.vscode/

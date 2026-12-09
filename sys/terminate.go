@@ -30,6 +30,7 @@ type FixedTermination struct {
 	foragersFilter *ecs.Filter0
 	toKill         []ecs.Entity
 	inHive         *globals.InHive
+	stores         *globals.Stores
 }
 
 // Initialize sets up the termination system by accessing termination parameters,
@@ -43,6 +44,7 @@ func (s *FixedTermination) Initialize(w *ecs.World) {
 
 	s.foragersFilter = ecs.NewFilter0(w).With(ecs.C[comp.Age]())
 	s.inHive = ecs.GetResource[globals.InHive](w)
+	s.stores = ecs.GetResource[globals.Stores](w)
 }
 
 func (s *FixedTermination) Update(w *ecs.World) {
@@ -50,9 +52,19 @@ func (s *FixedTermination) Update(w *ecs.World) {
 	if s.termParams.WinterCritExtinction { // extinction at the end of year depending on colony size; exactly the same as in BEEHAVE now
 		if (s.time.Tick)%365 == 0 && (s.popStats.WorkersForagers+s.popStats.WorkersInHive) < s.termParams.CritColonySizeWinter {
 			s.KillColony(w)
-			//s.termRes.Terminate = true
+			if s.termParams.OnExtinction {
+				s.termRes.Terminate = true
+			}
 		}
 	}
+
+	if s.stores.Honey <= 0. && (s.time.Tick) > 0 {
+		s.KillColony(w)
+		if s.termParams.OnExtinction {
+			s.termRes.Terminate = true
+		}
+	}
+
 	if s.termParams.OnExtinction && s.popStats.TotalPopulation == 0 {
 		s.termRes.Terminate = true
 	}

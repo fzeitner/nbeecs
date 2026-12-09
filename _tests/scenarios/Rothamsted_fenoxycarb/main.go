@@ -1,3 +1,11 @@
+// Scenario Rothamsted_fenoxycarb
+//
+// One year, Rothamsted 2009 weather, fenoxycarb applied on day 189 (8 days of exposure):
+// beecs-ecotox vs. nbeecs.
+//
+// Run from inside this folder with `go run .`; raw output is written to ./out/.
+// Aggregate with `python _tests/py/agg_beecs.py Rothamsted_fenoxycarb` and plot with
+// `python _tests/py/manuscript_plots.py` (see the README in the repository root).
 package main
 
 import (
@@ -66,61 +74,43 @@ func main() {
 		RandomYears: false,
 	}
 
+	const nRuns = 100 // number of stochastic runs per model variant
 	start := time.Now()
 
-	run_beecs := true // switch to run normal and/or nurse beecs
-	if run_beecs {
-		name := "beecs"
-		for i := 0; i < 100; i++ {
-			run(app, i, &p, &pe, name)
-		}
+	// beecs-ecotox (BEEHAVE_ecotox-like model without nurse bees)
+	for i := 0; i < nRuns; i++ {
+		runBeecs(app, i, &p, &pe, "beecs")
 	}
-	dur := time.Since(start)
-	fmt.Println(dur)
+	fmt.Println("beecs:", time.Since(start))
 
-	run_nbeecs := false // switch to run normal and/or nurse beecs
-	if run_nbeecs {
-		name := "nbeecsOldNursing"
-		pn.NursingRework.NewNursingLogic = false
-
-		for i := 0; i < 100; i++ {
-			run_nbeecsmodel(app, i, &p, &pe, &pn, name)
-		}
+	// nbeecs (nurse-bee-centred model)
+	pn.NursingRework.NewNursingLogic = true
+	for i := 0; i < nRuns; i++ {
+		runNbeecs(app, i, &p, &pe, &pn, "nbeecs")
 	}
-	dur = time.Since(start)
-	fmt.Println(dur)
-
-	run_nbeecs2 := true // switch to run normal and/or nurse beecs
-	if run_nbeecs2 {
-		name := "nbeecs"
-		pn.NursingRework.NewNursingLogic = true
-
-		for i := 0; i < 100; i++ {
-			run_nbeecsmodel(app, i, &p, &pe, &pn, name)
-		}
-	}
-	dur = time.Since(start)
-	fmt.Println(dur)
+	fmt.Println("nbeecs:", time.Since(start))
 }
 
-func run(app *app.App, idx int, params params.Params, paramsEtox params.ParamsEtox, filename string) {
+// runBeecs runs the beecs-ecotox model (no nurse bees) and writes one CSV file per run.
+func runBeecs(app *app.App, idx int, params params.Params, paramsEtox params.ParamsEtox, name string) {
 	app = model.DefaultEtox(params, paramsEtox, app)
 
 	app.AddSystem(&reporter.CSV{
-		Observer: &obs.DebugEtox{},
-		File:     fmt.Sprintf("out/"+filename+"-%04d.csv", idx),
+		Observer: &obs.PopDoseEtox{},
+		File:     fmt.Sprintf("out/%s-%04d.csv", name, idx),
 		Sep:      ";",
 	})
 
 	app.Run()
 }
 
-func run_nbeecsmodel(app *app.App, idx int, params params.Params, paramsEtox params.ParamsEtox, paramsNbeecs params.ParamsNbeecs, filename string) {
+// runNbeecs runs the nbeecs model with ecotoxicological submodels and writes one CSV file per run.
+func runNbeecs(app *app.App, idx int, params params.Params, paramsEtox params.ParamsEtox, paramsNbeecs params.ParamsNbeecs, name string) {
 	app = model.DefaultNbeecsEtox(params, paramsEtox, paramsNbeecs, app)
 
 	app.AddSystem(&reporter.CSV{
-		Observer: &obs.DebugNursingEtox{},
-		File:     fmt.Sprintf("out/"+filename+"-%04d.csv", idx),
+		Observer: &obs.PopDoseEtox{},
+		File:     fmt.Sprintf("out/%s-%04d.csv", name, idx),
 		Sep:      ";",
 	})
 

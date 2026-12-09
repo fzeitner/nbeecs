@@ -1,3 +1,14 @@
+// Scenario Rothamsted_multiyear
+//
+// Ten years, Rothamsted 2009 weather, exposure to a generic PPP in nectar from year 3
+// on (day 182, 30 days of exposure per year). Three nbeecs variants:
+//   - nbeecs:              no sublethal effects
+//   - nbeecs_PFNexposed:   reduced brood care (PFN) of exposed nurses (HPGEffectsPFN)
+//   - nbeecs_MaxPollenRed: reduced maximum pollen intake of exposed nurses (HPGIntakeRed)
+//
+// Run from inside this folder with `go run .`; raw output is written to ./out/.
+// Aggregate with `python _tests/py/agg_beecs.py Rothamsted_multiyear` and plot with
+// `python _tests/py/manuscript_plots.py` (see the README in the repository root).
 package main
 
 import (
@@ -77,58 +88,40 @@ func main() {
 		RandomYears: false,
 	}
 
+	const nRuns = 100 // number of stochastic runs per model variant
 	start := time.Now()
 
-	n_runs := 100
-
-	run_beecs := false // switch to run normal and/or nbeecs
-	if run_beecs {
-
-		out := "out/nbeecs-%04d.csv"
-
-		for i := 0; i < n_runs; i++ {
-			run(app, i, &p, &pe, &pn, out)
-		}
+	// nbeecs without sublethal effects
+	pn.NursingRework.HPGEffectsPFN = false
+	pn.NursingRework.HPGIntakeRed = false
+	for i := 0; i < nRuns; i++ {
+		run(app, i, &p, &pe, &pn, "out/nbeecs-%04d.csv")
 	}
-	dur := time.Since(start)
-	fmt.Println(dur)
+	fmt.Println("nbeecs:", time.Since(start))
 
-	run_nbeecs := false // switch to run normal and/or nbeecs
-	if run_nbeecs {
-
-		pn.NursingRework.HPGEffectsPFN = true
-		pn.NursingRework.HPGIntakeRed = false
-
-		out := "out/nbeecsHG-%04d.csv"
-
-		for i := 0; i < n_runs; i++ {
-			run(app, i, &p, &pe, &pn, out)
-		}
+	// sublethal effect: reduced brood care capability (PFN) of exposed nurses
+	pn.NursingRework.HPGEffectsPFN = true
+	pn.NursingRework.HPGIntakeRed = false
+	for i := 0; i < nRuns; i++ {
+		run(app, i, &p, &pe, &pn, "out/nbeecs_PFNexposed-%04d.csv")
 	}
-	dur = time.Since(start)
-	fmt.Println(dur)
+	fmt.Println("nbeecs_PFNexposed:", time.Since(start))
 
-	run_nbeecs2 := true // switch to run normal and/or nbeecs
-	if run_nbeecs2 {
-
-		pn.NursingRework.HPGEffectsPFN = false
-		pn.NursingRework.HPGIntakeRed = true
-
-		out := "out/nbeecsHGFood-%04d.csv"
-
-		for i := 0; i < n_runs; i++ {
-			run(app, i, &p, &pe, &pn, out)
-		}
+	// sublethal effect: reduced maximum pollen intake of exposed nurses
+	pn.NursingRework.HPGEffectsPFN = false
+	pn.NursingRework.HPGIntakeRed = true
+	for i := 0; i < nRuns; i++ {
+		run(app, i, &p, &pe, &pn, "out/nbeecs_MaxPollenRed-%04d.csv")
 	}
-	dur = time.Since(start)
-	fmt.Println(dur)
+	fmt.Println("nbeecs_MaxPollenRed:", time.Since(start))
 }
 
+// run runs the nbeecs model with ecotoxicological submodels and writes one CSV file per run.
 func run(app *app.App, idx int, params params.Params, paramsEtox params.ParamsEtox, paramsNbeecs params.ParamsNbeecs, out string) {
 	app = model.DefaultNbeecsEtox(params, paramsEtox, paramsNbeecs, app)
 
 	app.AddSystem(&reporter.CSV{
-		Observer: &obs.Debug{},
+		Observer: &obs.DebugEtox{},
 		File:     fmt.Sprintf(out, idx),
 		Sep:      ";",
 	})

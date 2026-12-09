@@ -8,7 +8,6 @@ package globals
 //
 // Important: Statistics reflect the previous simulation step due to
 // end-of-step update timing.
-//
 type PopulationStatsEtox struct {
 	NumberIHbeeCohorts int // only for debugging, will probably remove this later
 

@@ -1,0 +1,83 @@
+nbeecs
+Copyright (C) Felix Zeitner
+
+This program is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License version 3 as published by the Free Software
+Foundation (see LICENSE).
+
+This program is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License for more details.
+
+
+Origin and modifications
+------------------------
+
+nbeecs is a modified version of the following works. In accordance with Section 5(a)
+of the GNU GPL v3, this notice states that the code has been modified. The full
+modification history is available in the git history of the repository.
+
+Lineage:  beecs (commit 28958a0)  ->  beecs-ecotox (commit 7819440)  ->  nbeecs
+
+1. beecs - re-implementation of the BEEHAVE model in Go
+   Copyright (C) Martin Lange
+   https://github.com/mlange-42/beecs
+   License: GNU General Public License v3 (same LICENSE text as in this repository)
+   Based on: commit 28958a04b21591a1afafdce2ffba38eb3d5fbd9e (2026-04-07; three commits
+   before release v0.6.0), as included in beecs-ecotox.
+   Changes: see https://github.com/mlange-42/beecs/blob/main/CHANGELOG.md
+   The package layout (comp, globals, model, obs, params, sys, util, ...), the base
+   colony and foraging submodels, the examples in _examples/ and the validation
+   setup in _tests/default/ originate from beecs.
+
+2. beecs-ecotox - re-implementation of BEEHAVEecotox in Go (extending beecs)
+   Copyright (C) Felix Zeitner
+   https://github.com/fzeitner/beecs-ecotox
+   License: GNU General Public License v3
+   Based on: commit 7819440ba5807b6dddf676f13bb5ef6b488e751a (2026-04-09); nbeecs
+   continues the git history of beecs-ecotox from this commit.
+   Changes: see https://github.com/fzeitner/beecs-ecotox/blob/main/CHANGELOG.md
+   The ecotoxicological submodels (*_etox / *Etox files) and the validation setup in
+   _tests/defaultEtox/ originate from beecs-ecotox.
+
+
+Models re-implemented
+---------------------
+
+beecs and beecs-ecotox re-implement the following NetLogo models from their ODD
+protocols and NetLogo code. They are not distributed here.
+
+- BEEHAVE: Becher, M.A., Grimm, V., Thorbek, P., Horn, J., Kennedy, P.J., Osborne, J.L.
+  (2014). BEEHAVE: a systems model of honeybee colony dynamics and foraging to explore
+  multifactorial causes of colony failure. Journal of Applied Ecology 51(2), 470-482.
+  https://doi.org/10.1111/1365-2664.12222  -  https://beehave-model.net
+- BEEHAVEecotox: Thomas G. Preuss, Annika Agatz, Benoit Goussen, Vanessa Roeben, 
+  Jack Rumkee, Liubov Zakharova, Pernille Thorbek (2022). The BEEHAVEecotox model: 
+  integrating a mechanistic effect module into the honeybee colony model. Environmental 
+  Toxicology and Chemistry 41(11), 2870-2882. https://doi.org/10.1002/etc.5467
+
+
+Data
+----
+
+data/foraging-period/*.txt (Berlin 2000-2006, Rothamsted 2009): daily foraging
+periods derived from weather data, as distributed with BEEHAVE and taken over from
+beecs.
+
+_tests/default/beehave.csv and _tests/defaultEtox/beehave.csv: aggregated output of
+the NetLogo models BEEHAVE / BEEHAVEecotox, used for validation.
+
+
+Third-party Go dependencies
+---------------------------
+
+Not included in the source tree; downloaded by the Go toolchain (see go.mod / go.sum),
+or included under vendor/ if present. Each dependency ships its own license file.
+
+- github.com/mlange-42/ark v0.8.0          MIT or Apache-2.0 (dual)
+- github.com/mlange-42/ark-tools v0.3.0    MIT
+- gonum.org/v1/gonum v0.17.0               BSD-3-Clause
+- github.com/stretchr/testify v1.11.1      MIT   (tests only)
+- github.com/davecgh/go-spew v1.1.1        ISC   (indirect, tests only)
+- github.com/pmezard/go-difflib v1.0.0     BSD-3-Clause (indirect, tests only)
+- gopkg.in/yaml.v3 v3.0.1                  MIT and Apache-2.0 (indirect, tests only)

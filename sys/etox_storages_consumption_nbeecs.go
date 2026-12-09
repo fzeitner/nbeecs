@@ -369,7 +369,7 @@ func (s *EtoxStoragesNbeecs) CalcDosePerCohortHPGWorkers(w *ecs.World, coh []int
 	num = 0
 	pconsumed = 0.
 
-	order := rand.Perm(len(coh)) // randomize order to further emulate NetLogo ask function
+	order := s.rng.Perm(len(coh)) // randomize order to further emulate NetLogo ask function
 	for _, i := range order {
 		if i >= 4 && i <= s.nglobals.NurseAgeMax { // exclude nurses here
 			continue
@@ -409,7 +409,7 @@ func (s *EtoxStoragesNbeecs) CalcDosePerCohortNursingWLarvae(w *ecs.World, coh [
 	pconsumed = 0.
 	num = 0
 
-	order := rand.Perm(len(coh)) // randomize order to further emulate NetLogo ask function
+	order := s.rng.Perm(len(coh)) // randomize order to further emulate NetLogo ask function
 	for _, i := range order {
 		ETOX_PPPOralDose := 0.
 		ETOX_Consumed_Honey := 0.
@@ -450,7 +450,7 @@ func (s *EtoxStoragesNbeecs) CalcDosePerCohortNursingDLarvae(w *ecs.World, coh [
 	pconsumed = 0.
 	num = 0
 
-	order := rand.Perm(len(coh)) // randomize order to further emulate NetLogo ask function
+	order := s.rng.Perm(len(coh)) // randomize order to further emulate NetLogo ask function
 	for _, i := range order {
 		ETOX_PPPOralDose := 0.
 		ETOX_Consumed_Honey := 0.
@@ -491,7 +491,7 @@ func (s *EtoxStoragesNbeecs) CalcDosePerCohort(w *ecs.World, coh []int, dose []f
 	num = 0
 	pconsumed = 0.
 
-	order := rand.Perm(len(coh)) // randomize order to further emulate NetLogo ask function
+	order := s.rng.Perm(len(coh)) // randomize order to further emulate NetLogo ask function
 	for _, i := range order {
 		ETOX_PPPOralDose := 0.
 		ETOX_Consumed_Honey := init_honeyenergy
@@ -532,6 +532,7 @@ func (s *EtoxStoragesNbeecs) FeedOnHoneyStores(w *ecs.World, cons float64, numbe
 		if cons < s.stores.EtoxHoneyEnergy[i] {
 			oralDose += cons * s.stores.EtoxHoneyConcentration[i] / number
 			s.stores.EtoxHoneyEnergy[i] -= cons
+			cons = 0
 			break
 		} else {
 			oralDose += s.stores.EtoxHoneyEnergy[i] * s.stores.EtoxHoneyConcentration[i] / number
@@ -539,6 +540,9 @@ func (s *EtoxStoragesNbeecs) FeedOnHoneyStores(w *ecs.World, cons float64, numbe
 			s.stores.EtoxHoneyEnergy[i] = 0
 		}
 	}
+	// all etox honey compartments are empty: remember the unmet consumption here, which was
+	// withdrawn from the beecs honey store (see StoragesEtox.HoneyShortfall) although stores are empty.
+	s.stores.HoneyShortfall += cons
 	return
 }
 
@@ -569,8 +573,15 @@ func (s *EtoxStoragesNbeecs) ShiftHoney(w *ecs.World) {
 	s.stores.EtoxHoneyEnergy[0] = 0
 	s.stores.EtoxHoneyConcentration[0] = 0
 
-	// in the normal stores of capped etox stores are < 0 this means all honey has been used up. In this case everything gets reset and
-	// the hive will die in the next timestep. This is only to make sure no bugs occur from negative stores in this case.
+	// Resync after a starvation period: if the etox honey compartments ran empty during this
+	// timestep, the unmet consumption was still withdrawn from the beecs honey store (which may
+	// have been refilled by foraging later on the same day). Remove it from the etox compartments
+	// proportionally, which keeps their PPP concentrations unchanged.
+	s.resyncHoneyShortfall()
+
+	// if stores are < 0 this means all honey has been used up. In this case the colony dies from starvation,
+	// as is the case in BEEHAVE.
+	// The rest of this code is only to make sure no bugs occur from negative stores in this case.
 	if s.beecsStores.Honey <= 0 || s.stores.EtoxHoneyConcentration[5] < 0 {
 		s.beecsStores.Honey = 0
 		for i := range s.stores.EtoxHoneyEnergy {
@@ -588,6 +599,28 @@ func (s *EtoxStoragesNbeecs) ShiftHoney(w *ecs.World) {
 	if math.Round((sumEtoxStores))*1.001 < math.Round(s.beecsStores.Honey) ||
 		math.Round((sumEtoxStores))*0.999 > math.Round(s.beecsStores.Honey) {
 		panic("Fatal error in honey store dose calculations, model output will be wrong!") // should debug why this triggers sometimes on very long simulation runs through small differences once there is time
+	}
+}
+
+// resyncHoneyShortfall removes the honey energy that could not be taken from the (empty)
+// etox honey compartments during this timestep (StoragesEtox.HoneyShortfall) from the
+// compartments, proportionally to their content, and resets the shortfall.
+func (s *EtoxStoragesNbeecs) resyncHoneyShortfall() {
+	shortfall := s.stores.HoneyShortfall
+	s.stores.HoneyShortfall = 0
+	if shortfall <= 0 {
+		return
+	}
+	sum := 0.
+	for _, val := range s.stores.EtoxHoneyEnergy {
+		sum += val
+	}
+	if sum <= 0 {
+		return
+	}
+	factor := math.Max(sum-shortfall, 0) / sum
+	for i := range s.stores.EtoxHoneyEnergy {
+		s.stores.EtoxHoneyEnergy[i] *= factor
 	}
 }
 
