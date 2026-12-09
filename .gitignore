@@ -6,3 +6,4 @@
 /out/
 !_tests/defaultEtox/*.png
 !_tests/defaultEtox/*.csv
+.vscode/
