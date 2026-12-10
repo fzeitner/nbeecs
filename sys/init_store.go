@@ -1,4 +1,13 @@
-// InitStore initializes colony storage resources based on initial configuration.
+package sys
+
+import (
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
+
+	"github.com/mlange-42/ark/ecs"
+)
+
+// InitStore initializes colony storage resources ([globals.Stores]) according to the settings in [params.InitialStores].
 //
 // This system sets up the resource storage structures that regulate colony
 // energy and nutrition management. Proper store initialization is critical for
@@ -24,17 +33,6 @@
 //
 // These storage levels directly affect foraging behavior, brood care decisions,
 // consumption rates, and colony survival probabilities throughout the simulation.
-package sys
-
-import (
-	"github.com/fzeitner/nbeecs/globals"
-	"github.com/fzeitner/nbeecs/params"
-
-	"github.com/mlange-42/ark/ecs"
-)
-
-// InitStore initializes and adds [globals.Stores]
-// according to the settings in [params.InitialStores].
 type InitStore struct{}
 
 func (s *InitStore) Initialize(w *ecs.World) {

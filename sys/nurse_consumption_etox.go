@@ -1,54 +1,52 @@
-// NurseConsumptionEtox regulates all in-hive consumption of honey and pollen
-// when pesticide exposure modeling is enabled. It functions identically to NurseConsumption to
-// a large degree, but also integrates the potential to simulate sublethal effects on food intake/HPG.
+package sys
 
-// NurseConsumption manages all (non-foraging related) consumption functions for the model.
+import (
+	"math"
+
+	"github.com/fzeitner/nbeecs/comp"
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
+	"github.com/fzeitner/nbeecs/util"
+
+	"github.com/mlange-42/ark/ecs"
+)
+
+// NurseConsumptionEtox regulates all in-hive consumption of honey and pollen
+// when pesticide exposure modeling is enabled. It works like [NurseConsumption],
+// but can additionally be used to experimentally simulate sublethal effects of
+// PPP on the hypopharyngeal glands (HPG) of nurse bees.
 //
-// This  system replaces the separate honey and pollen consumption systems
+// This system replaces the separate honey and pollen consumption systems
 // used in the base model, providing more detailed modeling of:
-// - Age-specific larval nutritional requirements
-// - Nurse bee workload and capacity calculations
-// - Worker and drone priming (nutritional preparation for fully-developed adult life stage)
-// - ProteinFactorNurses (PFN) dynamics based on nurse workload
+//   - Age-specific larval nutritional requirements
+//   - Nurse bee workload and capacity calculations
+//   - Worker and drone priming (nutritional preparation for fully-developed adult life stage)
+//   - ProteinFactorNurses (PFN) dynamics based on nurse workload (if [params.NursingRework].NewNursingLogic
+//     is enabled; otherwise the original BEEHAVE logic is used)
 //
 // Order of most relevant processes:
-// 1. Reset and re-calculate nursing metrics and total capacities
-// 2. Calculate thermoregulation needs (as in base model)
-// 3. Calculate age-specific larval nutritional requirements
-// 4. Handle priming of young adult workers and drones
-// 5. Calculate adult nutritional needs
-// 6. Apply consumption to stores
-// 7. Calculate nurse workload and sufficiency indicators
-// 8. Update ProteinFactorNurses (PFN) based on nurse workload
-// 9. Calculate potential nurse force reduction
+//  1. Apply the HPG-induced reduction of the maximum pollen intake per nurse (if enabled)
+//  2. Calculate nursing capacity and thermoregulation needs (as in base model)
+//  3. Reset the consumption accumulators; calculate age-specific larval needs and drone priming
+//  4. Calculate adult honey needs and remove honey from the stores
+//  5. Calculate worker priming and adult pollen needs and remove pollen from the stores
+//  6. Calculate nurse workload and sufficiency indicators
+//  7. Check whether the nursing force can be reduced
+//  8. Update ProteinFactorNurses (PFN)
+//  9. Apply the HPG-induced PFN ceiling (if enabled)
 //
 // The system provides detailed statistics on nurse performance, resource
 // distribution, and colony nutritional status supporting more realistic
 // simulation of colony development under varying resource conditions.
 //
-// This system manages the complex feeding relationships within the colony, including:
-// - Worker and drone larval consumption (age-specific honey and pollen requirements)
-// - Adult bee consumption (workers, drones, foragers)
-// - Nurse bee feeding activities and workload calculation
-// - Pollen provisioning to young adult workers and drones (priming)
-// - Protein factor management for brood care capacity
-// - Pesticide exposure effects on hypopharyngeal gland (HPG) activity and pollen intake
-//
-// This NurseConsumptionEtox system integrates toxicological effects through two main mechanisms:
-// 1. HPG intake reduction: When nectar concentration exceeds threshold, nurses reduce pollen consumption
-// 2. ProteinFactorNurses (PFN) modification: Pesticide exposure reduces the protein factor ceiling, limiting brood care capacity
-package sys
-
-import (
-	"github.com/fzeitner/nbeecs/comp"
-	"github.com/fzeitner/nbeecs/globals"
-	"github.com/fzeitner/nbeecs/params"
-	"github.com/fzeitner/nbeecs/util"
-	"math"
-
-	"github.com/mlange-42/ark/ecs"
-)
-
+// Experimental sublethal HPG effects are triggered only when the effect switch is activated before a run
+// via the respective parameter setting [params.nurseParams] and when the PPP concentration of the
+// youngest non-empty honey compartment in the previous step is at or above [params.PPPToxicity].HPGthreshold.
+// The two mechanisms are mutually exclusive; the intake reduction takes priority:
+//  1. HPG intake reduction ([params.NursingRework].HPGIntakeRed): the maximum pollen intake per nurse
+//     is multiplied by MaxPollenRed, which reduces nursing capacity and raises nurse workload
+//  2. PFN ceiling ([params.NursingRework].HPGEffectsPFN, only if HPGIntakeRed is off):
+//     ProteinFactorNurses is capped at PFNexposed, which limits brood care
 type NurseConsumptionEtox struct {
 	honeyNeeds     *params.HoneyNeeds
 	oldNurseParams *params.Nursing
@@ -137,7 +135,7 @@ func (s *NurseConsumptionEtox) Update(w *ecs.World) {
 			}
 		}
 		s.nGlobals.Total_honey = hneedLarvae - s.nGlobals.WLHoney     // other honey needs to be predigested by nurses
-		s.nGlobals.Total_pollen = (pneedLarvae - s.nGlobals.WLPollen) // roughly 95% of pollen predigested by nurses
+		s.nGlobals.Total_pollen = (pneedLarvae - s.nGlobals.WLPollen) // pollen processed by nurses: (1 - PollenDirect) for larvae from age 3 on, all of it for younger larvae
 
 		// larval honey and pollen consumption for drone larvae
 		hneedLarvae = 0.
@@ -151,7 +149,7 @@ func (s *NurseConsumptionEtox) Update(w *ecs.World) {
 			}
 		}
 		s.nGlobals.Total_honey += (hneedLarvae - s.nGlobals.DLHoney)   // other honey needs to be predigested by nurses
-		s.nGlobals.Total_pollen += (pneedLarvae - s.nGlobals.DLPollen) // assume 95% of pollen need gets predigested by nurses, technically only 4+ day old larvae any get pollen directly though, so maybe adjust later
+		s.nGlobals.Total_pollen += (pneedLarvae - s.nGlobals.DLPollen) // pollen processed by nurses: (1 - PollenDirect) for larvae from age 3 on, all of it for younger larvae
 
 		// increased needs of young adult drones
 		for i := 0; i < 9; i++ {
@@ -222,7 +220,7 @@ func (s *NurseConsumptionEtox) Update(w *ecs.World) {
 		foragernursefrac = float64(s.nStats.WinterBees+s.nStats.RevertedForagers) / float64(s.nStats.TotalNurses)
 	}
 	if s.nGlobals.SufficientNurses && foragernursefrac <= 0.1 && s.nStats.RevertedForagers == 0 { // is a reduction in the nursing force possible?
-		TotalNurseCap_red := TotalNurseCap - float64(s.inHive.Workers[s.nGlobals.NurseAgeMax])*s.newCons.MaxPollenNurse
+		TotalNurseCap_red := TotalNurseCap - float64(s.inHive.Workers[s.nGlobals.NurseAgeMax])*s.nGlobals.CurrentMaxPollenNurse
 		if TotalNurseCap_red >= s.nGlobals.Total_pollen {
 			s.nGlobals.ReductionPossible = true
 		}
@@ -232,7 +230,7 @@ func (s *NurseConsumptionEtox) Update(w *ecs.World) {
 			if toReduce <= 0 {
 				break
 			} else {
-				toReduce -= s.newCons.MaxPollenNurse * 100
+				toReduce -= s.nGlobals.CurrentMaxPollenNurse * 100 // use the (possibly HPG-reduced) capacity per nurse
 				s.nGlobals.SquadstoReduce++
 			}
 		}
@@ -273,6 +271,8 @@ func (s *NurseConsumptionEtox) Update(w *ecs.World) {
 		s.stores.ProteinFactorNurses = util.Clamp(s.stores.ProteinFactorNurses, 0.0, 1.0)
 	}
 
+	// store today's nurse count for NurseRecruitment of the next day
+	s.nGlobals.TotalNursesLastDay = s.nStats.TotalNurses
 }
 
 func (s *NurseConsumptionEtox) Finalize(w *ecs.World) {}
@@ -287,8 +287,8 @@ func (s *NurseConsumptionEtox) calcNursingMetrics(w *ecs.World) (nursingcap floa
 	return
 }
 
-// resetNGlobals resets all global nursing-related variables to zero for
-// the current time step's consumption calculations.
+// resetNGlobals resets the per-step consumption accumulators of [globals.NursingGlobals]
+// (Total_honey, Total_pollen, WLHoney, WLPollen, DLHoney, DLPollen, WorkerPriming) to zero.
 func (s *NurseConsumptionEtox) resetNGlobals(w *ecs.World) {
 	s.nGlobals.Total_pollen = 0
 	s.nGlobals.WLPollen = 0

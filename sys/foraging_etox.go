@@ -1,18 +1,3 @@
-// ForagingEtox performs the complete foraging process of each day analogously to BEEHAVE_ecotox.
-// It potentially performs multiple foraging rounds per day.
-//
-// This system implements a foraging simulation that models:
-// - Forager recruitment and initialization
-// - Resource discovery and patch selection
-// - Dance communication and recruitment
-// - Nectar and pollen collection
-// - Energy expenditure and mortality during foraging
-// - Food unloading into hive stores
-// - Pickup of pesticides from flower patches
-// - immediate mortality from overspray (if enabled)
-//
-// Each foraging round includes: patch updates, forager decisions, searching,
-// collecting, flight costs, mortality, dancing, unloading, and counting.
 package sys
 
 import (
@@ -31,6 +16,21 @@ import (
 	"gonum.org/v1/gonum/stat/distuv"
 )
 
+// ForagingEtox performs the complete foraging process of each day analogously to BEEHAVE_ecotox.
+// It potentially performs multiple foraging rounds per day.
+//
+// This system implements a foraging simulation that models:
+//   - Forager recruitment and initialization
+//   - Resource discovery and patch selection
+//   - Dance communication and recruitment
+//   - Nectar and pollen collection
+//   - Energy expenditure and mortality during foraging
+//   - Food unloading into hive stores
+//   - Pickup of pesticides from flower patches
+//   - immediate mortality from overspray (if enabled)
+//
+// Each foraging round includes: patch updates, forager decisions, searching,
+// collecting, flight costs, mortality, dancing, unloading, and counting.
 type ForagingEtox struct {
 	rng  *rand.Rand
 	time *resource.Tick

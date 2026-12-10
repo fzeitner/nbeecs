@@ -1,35 +1,3 @@
-// NurseRecruitment manages nurse bee population dynamics and age-based task allocation.
-//
-// This system implements flexible nurse bee recruitment strategies that
-// can adapt to colony conditions by adjusting age boundaries for nursing activities
-// and potentially reverting foragers back to nursing duties during critical shortages.
-//
-// Recruitment Mechanisms:
-//   - Age-based nurse allocation: specific age cohorts assigned to nursing duties
-//   - Dynamic age boundaries: nurse age range adjusts based on colony needs
-//   - Emergency reversion: foragers can revert to nurses during acute shortages
-//   - Winter bee management: pause the adjustments when nurse bee caste is primarily made up of winter bees
-//
-// Key Decision Metrics:
-//   - Nurse fraction: proportion of total adult bees performing nursing
-//   - Minimum nurse threshold: minimum nurse count required for colony viability
-//   - Colony size: total adult population for proportion calculations
-//   - Activity status: tracks normal nurse bees, winter bees, and reverted foragers
-//
-// Age Adjustment Logic:
-//   - Increases nurse age range when nurses are insufficient
-//   - Decreases nurse age range when nurses are plentiful (based on consumption metrics of previous day)
-//   - Emergency expansion when nurse fraction drops below 10% or currently below minimum plausiblity
-//   - Annual reset of age boundaries on day of year 0
-//   - Clamp values between 5 (minimum nurse age) and AFF-1 (-> max nurse age potentially bounded by AFF) to ensure valid age range
-//
-// Forager Reversion:
-//   - Youngest foragers prioritized for reversion when possible
-//   - Reverted foragers can maintain temporary nurse status for extended periods, but are reverted before new nurse bees are recruited
-//   - Maximum AFF can be temporarily increased to include more in-hive bees
-//
-// This system provides robust colony resilience to stress events (pesticide mortality,
-// resource shortages) by maintaining adequate nurse bee populations for critical brood care.
 package sys
 
 import (
@@ -42,7 +10,43 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// NurseRecruitment manages nurse bee population dynamics and task allocation.
+// NurseRecruitment manages nurse bee population dynamics and age-based task allocation.
+//
+// This system implements flexible nurse bee recruitment strategies that
+// can adapt to colony conditions by adjusting age boundaries for nursing activities
+// and potentially reverting foragers back to nursing duties during critical shortages.
+//
+// Recruitment Mechanisms:
+//   - Age-based nurse allocation: specific age cohorts assigned to nursing duties
+//   - Dynamic age boundaries: nurse age range adjusts based on colony needs
+//   - Emergency reversion: foragers can revert to nurses during acute shortages
+//   - Winter bee management: all adjustments (including the emergency rules and the yearly reset) are paused
+//     while more than 90% of nurses are winter bees and nurses are above the minimum nurse threshold
+//
+// Key Decision Metrics:
+//   - Nurse fraction: proportion of total adult bees performing nursing
+//   - Minimum nurse threshold: minimum nurse count required for colony viability, max(50% of the
+//     nurses at the previous day's consumption step, 200); a sudden loss of half of the nurses or more
+//     triggers the emergency rules and the killing of adult drones
+//   - Colony size: total adult population for proportion calculations
+//   - Activity status: tracks normal nurse bees, winter bees, and reverted foragers
+//
+// Age Adjustment Logic:
+//   - Increases nurse age range when nurses are insufficient, or when there are no 4-day-old in-hive bees
+//     but bees older than the current maximum nurse age
+//   - Decreases nurse age range when nurses are plentiful (based on consumption metrics of previous day)
+//   - Emergency expansion when the nurse fraction is at or below 10% or nurses fall below the minimum
+//     nurse threshold (max(50% of the previous day's nurses, 200))
+//   - Annual reset of the maximum nurse age to NurseAgeCeiling on day of year 0 (unless paused)
+//   - Clamp values between 5 (minimum nurse age) and AFF-1 (-> max nurse age potentially bounded by AFF) to ensure valid age range
+//
+// Forager Reversion:
+//   - Youngest foragers prioritized for reversion when possible
+//   - Reverted foragers can maintain temporary nurse status for extended periods, but are reverted before new nurse bees are recruited
+//   - Maximum AFF can be temporarily increased to include more in-hive bees
+//
+// This system provides robust colony resilience to stress events (pesticide mortality,
+// resource shortages) by maintaining adequate nurse bee populations for critical brood care.
 type NurseRecruitment struct {
 	oldNurseParams *params.Nursing
 	NurseParams    *params.NursingRework
@@ -101,7 +105,12 @@ func (s *NurseRecruitment) Initialize(w *ecs.World) {
 func (s *NurseRecruitment) Update(w *ecs.World) {
 
 	s.nGlobals.KillDrones = false
-	TotalNursesLastDay := s.nStats.TotalNurses                      // in case of etox mortality events in between last day´s consumption proc and now we recount available nurses here
+	// nurses at the previous day's consumption step, i.e. before this step's mortality;
+	// s.nStats.TotalNurses was just recounted by CountPopulationNbeecs (after this step's mortality)
+	TotalNursesLastDay := s.nGlobals.TotalNursesLastDay
+	if s.time.Tick == 0 { // there is no previous day in the first step
+		TotalNursesLastDay = s.nStats.TotalNurses
+	}
 	MinimumNurses := max(int(0.5*float64(TotalNursesLastDay)), 200) // minimum of 200 estimated from Kama&Shpigler (2025) as the minimum taskforce able to rear a healthy queen larva
 
 	if s.nStats.TotalNurses <= MinimumNurses {
@@ -139,17 +148,18 @@ func (s *NurseRecruitment) Update(w *ecs.World) {
 		// now evaluate current state of nursing metrics
 		s.calcNursingMetrics(w)
 
-		// special emergency rules if all nurses die due to etox related mass deaths --> foragers get called back to act as nurse bees again
+		// emergency rules if the nurse fraction is at or below 10% or nurses fall below MinimumNurses (e.g. after etox related
+		// mass deaths) --> foragers get called back to act as nurse bees again
 		// technically they should have a reduced nursing efficiency, but this has not been implemented yet, as this would add another layer of complexity
 		totalAdults := s.pop.WorkersForagers + s.pop.WorkersInHive
 		if (s.nStats.NurseFraction <= 0.1 || s.nStats.TotalNurses < MinimumNurses) && totalAdults > 0 {
 			recruitedNurses := 0
-			for i := s.nGlobals.NurseAgeMax; i < s.aff.Aff; i++ {
+			for i := s.nGlobals.NurseAgeMax + 1; i < s.aff.Aff; i++ { // cohort NurseAgeMax is already counted in TotalNurses
 				if s.inHive.Workers[i] != 0 {
 					recruitedNurses += s.inHive.Workers[i]
 					s.nGlobals.NurseAgeMax = util.Clamp(i, 5, 50) // emergency increase to NurseAgeMax
 
-					if float64(recruitedNurses+s.nStats.TotalNurses)/float64(totalAdults) >= 0.1 && recruitedNurses >= MinimumNurses { // reach 10% nurses and at least half of last day
+					if float64(recruitedNurses+s.nStats.TotalNurses)/float64(totalAdults) >= 0.1 && recruitedNurses >= MinimumNurses { // stop once nurses reach 10% of adults and the newly recruited nurses alone reach MinimumNurses
 						break
 					}
 				}
@@ -207,9 +217,10 @@ func (s *NurseRecruitment) calcNursingMetrics(w *ecs.World) {
 }
 
 func (s *NurseRecruitment) revertForagers(w *ecs.World, recruited int, recruitmenttarget int) {
-	// this function reverts foragers to IHbees if they are aged below IHbee maximum age or turns them into winterbees
-	// it will only revert as many squadrons as are necessary to meet the recruitment target
-	// this should be adjusted once winter bees are modelled explicitly
+	// this function marks non-winter, non-reverted forager squadrons as reverted (acting as nurses), youngest first;
+	// it will only revert as many squadrons as are necessary to meet the recruitment target;
+	// this should be adjusted once winter bees are modelled explicitly;
+	// reverted foragers act as nurse bees and are prohibited from foraging until reversion is undone
 	s.ageSlice = s.ageSlice[:0]
 	s.sorted = s.sorted[:0]
 	s.toRevert = s.toRevert[:0]

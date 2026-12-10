@@ -1,3 +1,16 @@
+package sys
+
+import (
+	"math"
+
+	"github.com/fzeitner/nbeecs/comp"
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
+
+	"github.com/mlange-42/ark-tools/resource"
+	"github.com/mlange-42/ark/ecs"
+)
+
 // MortalityForagersEtox implements individual forager pesticide mortality with dual exposure pathways.
 //
 // This system applies pesticide mortality to individual forager squadrons using
@@ -28,23 +41,8 @@
 //   - Minimal dose threshold (1e-20 µg/bee) prevents spurious mortality
 //   - Upper limit (LD50 × 1e5) prevents calculation issues for extreme doses
 //   - Prevents numerical instabilities in extreme exposure scenarios
-package sys
-
-import (
-	"math"
-
-	"github.com/fzeitner/nbeecs/comp"
-	"github.com/fzeitner/nbeecs/globals"
-	"github.com/fzeitner/nbeecs/params"
-
-	"github.com/mlange-42/ark-tools/resource"
-	"github.com/mlange-42/ark/ecs"
-)
-
-// MortalityForagersEtox applies worker mortality, including
-//   - mortality from PPP exposure if applicable
 //
-// The proc is functionally identical to the NetLogo version.
+// The procedure is functionally identical to the NetLogo version.
 type MortalityForagersEtox struct {
 	rng                  *resource.Rand
 	toRemove             []ecs.Entity

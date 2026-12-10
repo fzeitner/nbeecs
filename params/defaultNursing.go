@@ -12,13 +12,13 @@ import (
 type ParamsNbeecs interface {
 	// Apply the parameters to a world.
 	Apply(world *ecs.World)
-	// FromJSON fills the parameter set with values from a JSON file.
+	// FromJSONFile fills the parameter set with values from a JSON file.
 	FromJSONFile(path string) error
-	// FromJSON fills the parameter set with values from a JSON file.
+	// FromJSON fills the parameter set with values from JSON.
 	FromJSON(data []byte) error
 }
 
-// DefaultParamsNursebeecs contains all default parameters of nursebeecs.
+// DefaultParamsNbeecs contains all default parameters of nbeecs.
 //
 // DefaultParamsNbeecs implements [ParamsNbeecs].
 type DefaultParamsNbeecs struct {
@@ -37,14 +37,14 @@ func DefaultNbeecs() DefaultParamsNbeecs {
 
 			MaxPollenNurse: 6.5, // + 1.5 per adult = 8 mg/day; this should be a field realistic total for a normal peak; Crailsheim reported up to 8 as a max, 12 as the highes statistical 95% bound under controlled conditions. 12 is cited as a maximum in BeeREX model and comes from Rortais et al. 2005 citing Crailsheim et al. 1992;
 
-			HoneyWorkerLarva:  make([]float64, 6), // gets initialized in sys.initEtox for now because I do not know how else to do this
-			PollenWorkerLarva: make([]float64, 6), // gets initialized in sys.initEtox for now because I do not know how else to do this
+			HoneyWorkerLarva:  make([]float64, 6), // filled in sys.InitNbeecs from the totals below
+			PollenWorkerLarva: make([]float64, 6), // filled in sys.InitNbeecs from the totals below
 			HWLtotal:          65.4,               // mg over a total of 6 days --> old BEEHAVE value; an increase to 75.5 might make sense, value taken from Rortais et al. 2005
 			PWLtotal:          100.,               // mg over a total of 6 days; this is a lowered estimate as opposed to original BEEHAVE (used 142 mg), because some of the budged gets shifted to the first few days of adult development
 			PFPworker:         42,                 // mg over the first 4 days of life; this gets taken in by nurses if possible, if not the bees eat it themselves. 42 mg makes the pollen budget turn out exactly the same as before
 
-			HoneyDroneLarva:  make([]float64, 7), // gets initialized in sys.initEtox for now because I do not know how else to do this
-			PollenDroneLarva: make([]float64, 7), // gets initialized in sys.initEtox for now because I do not know how else to do this
+			HoneyDroneLarva:  make([]float64, 7), // filled in sys.InitNbeecs from the totals below
+			PollenDroneLarva: make([]float64, 7), // filled in sys.InitNbeecs from the totals below
 			HDLtotal:         124.9,              // mg over a total of 7 days; the old BEEHAVE value, taken from Rortais et al. 2005
 			PDLtotal:         250.,               // mg over a total of 7 days; there is no proper estimate, this is lowered as opposed to original BEEHAVE (used 350 mg), because that is most likely too high. It is estimated that drones larvae weigh 1.8 - 2.6 more than workers (Hrassnigg and Crailsheim 2005)
 			PFPdrone:         100.,               // mg over the first 9 days of adult life; this gets taken in by nurses, as drones do not really eat any pollen by themselves. 100 mg makes the pollen budget turn out exactly the same as before

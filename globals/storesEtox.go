@@ -8,9 +8,9 @@ package globals
 // This enables realistic modeling of pesticide concentration changes over time.
 //
 // Honey Storage Model:
-// - Index 0: Today's uncapped fresh nectar
-// - Index 1-4: Processing and uncapped honey (2-5 days old)
-// - Index 5: Capped honey (oldest, long-term storage)
+//   - Index 0: Today's uncapped fresh nectar
+//   - Index 1-4: Processing and uncapped honey (2-5 days old)
+//   - Index 5: Capped honey (oldest, long-term storage)
 //
 // This resource also tracks exposure metrics for debugging and monitoring, including
 // thermoregulation energy allocation and pre-concentration measurements.
@@ -44,10 +44,10 @@ type StoragesEtox struct {
 // and validating model consistency.
 //
 // The fates tracked include:
-// - External sources: Foraging from contaminated patches
-// - Storage pathways: Accumulation in honey and pollen stores
-// - Consumption pathways: Oral intake by different colony members
-// - Loss pathways: Forager mortality during collection flights
+//   - External sources: Foraging from contaminated patches
+//   - Storage pathways: Accumulation in honey and pollen stores
+//   - Consumption pathways: Oral intake by different colony members
+//   - Loss pathways: Forager mortality during collection flights
 //
 // This tracking enables detailed analysis of pesticide exposure dynamics and validation
 // of environmental fate assessments.

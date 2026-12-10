@@ -1,3 +1,17 @@
+package sys
+
+import (
+	"math"
+	"math/rand/v2"
+
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
+	"github.com/fzeitner/nbeecs/util"
+
+	"github.com/mlange-42/ark-tools/resource"
+	"github.com/mlange-42/ark/ecs"
+)
+
 // MortalityCohortsEtox implements cohort-based pesticide mortality for in-hive bees.
 //
 // This system applies pesticide-induced mortality to larval and adult in-hive
@@ -37,22 +51,8 @@
 //
 // Parameter Note: LD50 values are typically expressed in µg/bee for
 // realistic toxicological parameters and dose measurements.
-package sys
-
-import (
-	"math"
-	"math/rand/v2"
-
-	"github.com/fzeitner/nbeecs/globals"
-	"github.com/fzeitner/nbeecs/params"
-	"github.com/fzeitner/nbeecs/util"
-
-	"github.com/mlange-42/ark-tools/resource"
-	"github.com/mlange-42/ark/ecs"
-)
-
-// MortalityCohortsEtox applies ETOX-related mortality to all in-hive cohorts
-// analogously to BEEHAVE_ecotox. This is part of beecs_ecotox/nursebeecs_ecotox only.
+//
+// This system is only part of the ecotox model versions (beecs-ecotox and nbeecs-ecotox).
 type MortalityCohortsEtox struct {
 	workerMort *params.WorkerMortality
 	droneMort  *params.DroneMortality

@@ -1,26 +1,3 @@
-// NurseConsumption manages all (non-foraging related) consumption functions for the model.
-//
-// This  system replaces the separate honey and pollen consumption systems
-// used in the base model, providing more detailed modeling of:
-// - Age-specific larval nutritional requirements
-// - Nurse bee workload and capacity calculations
-// - Worker and drone priming (nutritional preparation for fully-developed adult life stage)
-// - ProteinFactorNurses (PFN) dynamics based on nurse workload
-//
-// Order of most relevant processes:
-// 1. Reset and re-calculate nursing metrics and total capacities
-// 2. Calculate thermoregulation needs (as in base model)
-// 3. Calculate age-specific larval nutritional requirements
-// 4. Handle priming of young adult workers and drones
-// 5. Calculate adult nutritional needs
-// 6. Apply consumption to stores
-// 7. Calculate nurse workload and sufficiency indicators
-// 8. Update ProteinFactorNurses (PFN) based on nurse workload
-// 9. Calculate potential nurse force reduction
-//
-// The system provides detailed statistics on nurse performance, resource
-// distribution, and colony nutritional status supporting more realistic
-// simulation of colony development under varying resource conditions.
 package sys
 
 import (
@@ -33,6 +10,28 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
+// NurseConsumption manages all (non-foraging related) consumption functions for the model.
+//
+// This  system replaces the separate honey and pollen consumption systems
+// used in the base model, providing more detailed modeling of:
+//   - Age-specific larval nutritional requirements
+//   - Nurse bee workload and capacity calculations
+//   - Worker and drone priming (nutritional preparation for fully-developed adult life stage)
+//   - ProteinFactorNurses (PFN) dynamics based on nurse workload (if [params.NursingRework].NewNursingLogic
+//     is enabled; otherwise the original BEEHAVE logic is used)
+//
+// Order of most relevant processes:
+//  1. Calculate nursing capacity and thermoregulation needs (as in base model)
+//  2. Reset the consumption accumulators; calculate age-specific larval needs and drone priming
+//  3. Calculate adult honey needs and remove honey from the stores
+//  4. Calculate worker priming and adult pollen needs and remove pollen from the stores
+//  5. Calculate nurse workload and sufficiency indicators
+//  6. Check whether the nursing force can be reduced
+//  7. Update ProteinFactorNurses (PFN)
+//
+// The system provides detailed statistics on nurse performance, resource
+// distribution, and colony nutritional status supporting more realistic
+// simulation of colony development under varying resource conditions.
 type NurseConsumption struct {
 	honeyNeeds     *params.HoneyNeeds
 	oldNurseParams *params.Nursing
@@ -107,7 +106,7 @@ func (s *NurseConsumption) Update(w *ecs.World) {
 			}
 		}
 		s.nGlobals.Total_honey = hneedLarvae - s.nGlobals.WLHoney     // other honey needs to be predigested by nurses
-		s.nGlobals.Total_pollen = (pneedLarvae - s.nGlobals.WLPollen) // roughly 95% of pollen predigested by nurses
+		s.nGlobals.Total_pollen = (pneedLarvae - s.nGlobals.WLPollen) // pollen processed by nurses: (1 - PollenDirect) for larvae from age 3 on, all of it for younger larvae
 
 		// larval honey and pollen consumption for drone larvae
 		hneedLarvae = 0.
@@ -121,7 +120,7 @@ func (s *NurseConsumption) Update(w *ecs.World) {
 			}
 		}
 		s.nGlobals.Total_honey += (hneedLarvae - s.nGlobals.DLHoney)   // other honey needs to be predigested by nurses
-		s.nGlobals.Total_pollen += (pneedLarvae - s.nGlobals.DLPollen) // assume 95% of pollen need gets predigested by nurses, technically only 4+ day old larvae any get pollen directly though, so maybe adjust later
+		s.nGlobals.Total_pollen += (pneedLarvae - s.nGlobals.DLPollen) // pollen processed by nurses: (1 - PollenDirect) for larvae from age 3 on, all of it for younger larvae
 
 		// increased needs of young adult drones
 		for i := 0; i < 9; i++ {
@@ -231,6 +230,9 @@ func (s *NurseConsumption) Update(w *ecs.World) {
 		}
 		s.stores.ProteinFactorNurses = util.Clamp(s.stores.ProteinFactorNurses, 0.0, 1.0)
 	}
+
+	// store today's nurse count for NurseRecruitment of the next day
+	s.nGlobals.TotalNursesLastDay = s.nStats.TotalNurses
 }
 
 func (s *NurseConsumption) Finalize(w *ecs.World) {}
@@ -245,8 +247,8 @@ func (s *NurseConsumption) calcNursingMetrics(w *ecs.World) (nursingcap float64,
 	return
 }
 
-// resetNGlobals resets all global nursing-related variables to zero for
-// the current time step's consumption calculations.
+// resetNGlobals resets the per-step consumption accumulators of [globals.NursingGlobals]
+// (Total_honey, Total_pollen, WLHoney, WLPollen, DLHoney, DLPollen, WorkerPriming) to zero.
 func (s *NurseConsumption) resetNGlobals(w *ecs.World) {
 	s.nGlobals.Total_pollen = 0
 	s.nGlobals.WLPollen = 0

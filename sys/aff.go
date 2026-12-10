@@ -1,22 +1,3 @@
-// CalcAff calculates the age of first foraging based on colony conditions.
-//
-// The age of first foraging (AFF) determines when worker bees transition from
-// in-hive duties to foraging. This system dynamically adjusts AFF based on:
-// - Food store levels (honey and pollen availability)
-// - Population structure (brood requirements)
-// - Consumption patterns (energy needs)
-// - Environmental factors (seasonal influences)
-//
-// The AFF is adjusted using the following thresholds and rules:
-// - Pollen stores below 50% of ideal: decrease AFF by 1 day
-// - Protein factor below 1.0: decrease AFF by 1 day
-// - Honey stores below threshold based on consumption: decrease AFF by 2 days
-// - Low forager-to-worker ratio (< 0.3): decrease AFF by 1 day
-// - High brood ratio (> 10% of maximum): increase AFF by 2 days
-//
-// The AFF change is limited to ±1 day per update and bounded by minimum/maximum
-// parameters.
-
 package sys
 
 import (
@@ -27,6 +8,24 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
+// CalcAff calculates the age of first foraging based on colony conditions.
+//
+// The age of first foraging (AFF) determines when worker bees transition from
+// in-hive duties to foraging. This system dynamically adjusts AFF based on:
+//   - Food store levels (honey and pollen availability)
+//   - Population structure (brood requirements)
+//   - Consumption patterns (energy needs)
+//   - Environmental factors (seasonal influences)
+//
+// The AFF is adjusted using the following thresholds and rules:
+//   - Pollen stores below 50% of ideal: decrease AFF by 1 day
+//   - Protein factor below 1.0: decrease AFF by 1 day
+//   - Honey stores below threshold based on consumption: decrease AFF by 2 days
+//   - Low forager-to-worker ratio (< 0.3): decrease AFF by 1 day
+//   - High brood ratio (> 10% of maximum): increase AFF by 2 days
+//
+// The AFF change is limited to ±1 day per update and bounded by minimum/maximum
+// parameters.
 type CalcAff struct {
 	affParams    *params.AgeFirstForaging
 	energyParams *params.EnergyContent

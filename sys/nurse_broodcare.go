@@ -1,4 +1,19 @@
-// Nursebroodcare regulates brood care processes when explicit nurse bee modeling is activated.
+package sys
+
+import (
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
+	"github.com/fzeitner/nbeecs/util"
+	"math"
+	"math/rand/v2"
+
+	"github.com/mlange-42/ark-tools/resource"
+	"github.com/mlange-42/ark/ecs"
+	"gonum.org/v1/gonum/stat/distuv"
+)
+
+// Nursebroodcare regulates brood care when explicit nurse bee modeling is activated
+// ([params.NursingRework].NewNursingLogic); otherwise it falls back to the original BEEHAVE brood care.
 //
 // This system implements brood care mechanisms that can be configured
 // through different parameter sets, offering various intensities and mechanisms for
@@ -19,39 +34,27 @@
 //   - Relative cannibalism intensity calculations based on protein availability workload of nurse bees
 //
 // BEEHAVE Mode Process:
-//  1. Calculate maximum brood based on nurse availability (including forager contribution)
+//  1. Calculate maximum brood from in-hive workers and foragers (weighted by ForagerNursingContribution),
+//     multiplied by MaxBroodNurseRatio
 //  2. Determine excess brood beyond capacity
-//  3. Calculate protein starved brood from resource limitation (based on PFN, forager contribution)
+//  3. Calculate protein-starved larvae as larvae × (1 − ProteinFactorNurses)
 //  4. Kill the greater of excess or starved brood
 //
 // Nurse bee Mode Process:
-//  1. Handle drone elimination if required
-//  2. Calculate protein-starved brood based on resource factor
+//  1. Kill adult drones if required (KillDrones)
+//  2. Calculate protein-starved larvae as larvae × (1 − ProteinFactorNurses)
 //  3. Compute expected cannibalism from Schmickl & Crailsheim rates
-//  4. Determine relative cannibalism intensity needed to reach this target
+//  4. Determine the relative cannibalism intensity needed to reach this target (capped at 1.5)
 //  5. Execute stochastic cannibalism with modified probabilities
-//  6. Remove remaining excess brood through systematic reduction
-//  7. Remove eggs, larve, pupae of drones, workers in case the capacity is still breached
+//  6. If cannibalism kills fewer larvae than starved, remove the remainder deterministically
+//     from drone larvae, then worker larvae (youngest cohorts first)
+//  7. If brood still exceeds the BEEHAVE brood capacity, remove eggs, then larvae, then pupae
+//     (drones before workers, youngest cohorts first)
 //
-// Emergency Mode Process:
-//  1. Eliminate all non-pupal brood (eggs and larvae)
-//  2. Remove excessive pupal brood to meet capacity constraints (based on thermoregulation rationale)
-//  3. Complete cessation of active nursing activities
-
-package sys
-
-import (
-	"github.com/fzeitner/nbeecs/globals"
-	"github.com/fzeitner/nbeecs/params"
-	"github.com/fzeitner/nbeecs/util"
-	"math"
-	"math/rand/v2"
-
-	"github.com/mlange-42/ark-tools/resource"
-	"github.com/mlange-42/ark/ecs"
-	"gonum.org/v1/gonum/stat/distuv"
-)
-
+// Emergency Mode Process (AbortNursing: no nurses were left at the previous consumption step):
+//  1. Kill adult drones if required (KillDrones)
+//  2. Eliminate all non-pupal brood (eggs and larvae)
+//  3. Reduce the remaining brood (pupae) to the BEEHAVE brood capacity; pupae only need thermoregulation
 type Nursebroodcare struct {
 	oldNurseParams *params.Nursing
 	NurseParams    *params.NursingRework
@@ -260,12 +263,12 @@ func reduceCohortsByAge(cohD []int, cohW []int, excess int) int {
 }
 
 // killBrood removes brood from the colony based on the following priority:
-// 1. Drone eggs (only if nurse shortage)
-// 2. Drone larvae
-// 3. Worker eggs (only if nurse shortage)
-// 4. Worker larvae
-// 5. Drone pupae (only if nurse shortage)
-// 6. Worker pupae (only if nurse shortage)
+//  1. Drone eggs (only if nurse shortage)
+//  2. Drone larvae
+//  3. Worker eggs (only if nurse shortage)
+//  4. Worker larvae
+//  5. Drone pupae (only if nurse shortage)
+//  6. Worker pupae (only if nurse shortage)
 //
 // This priority reflects the colony's tendency to prioritize worker production
 // over drones when resources are limited.
@@ -304,9 +307,8 @@ func (s *Nursebroodcare) killBrood(excess int, lacksNurses bool) {
 	panic("still brood to kill - code should not be reachable")
 }
 
-// reduceCohorts reduces a cohort array by removing bees from the oldest cohorts
-// first, simulating the removal of the most developed brood. Returns the remaining
-// excess to remove.
+// reduceCohorts reduces a cohort array by removing bees starting from the youngest
+// cohort (index 0). Returns the remaining excess to remove.
 func (s *Nursebroodcare) reduceCohorts(coh []int, excess int) int {
 	for i, v := range coh {
 		if v >= excess {

@@ -8,8 +8,9 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// CountPopulation counts the population per developmental stage.
-// Results are written to a [globals.PopulationStats] resource.
+// CountPopulationNbeecs counts the population per developmental stage and the nurse workforce.
+// Results are written to [globals.PopulationStats], [globals.NursingStats] and the WinterBees
+// and Reverted lists of [globals.NursingGlobals].
 type CountPopulationNbeecs struct {
 	params *params.Foragers
 

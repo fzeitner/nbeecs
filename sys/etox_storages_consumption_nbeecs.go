@@ -1,52 +1,51 @@
-// EtoxStoragesNbeecs manages compartmentalized pesticide storage and exposure calculation for colony members
-// in the nurse bee centred (nbeecs) model version.
-//
-// This system implements classic BEEHAVE_ecotox exposure modeling with:
-// - Age-structured honey storage with temporal compartmentalization (6 age classes)
-// - Cohort-based dose calculation for in-hive bees, larvae, and drones
-// - Individual-level dose tracking for foragers
-// - Nurse bee exposure and filtering effects
-// - PPP fate tracking through the colony food chain
-//
-// Honey Storage Model:
-// The system implements honey metabolism where nectar concentration changes as honey
-// ages and is redistributed throughout the colony. Honey is managed in 6 age classes (0-5 days),
-// with fresh nectar each day and progressive redistribution to capped stores.
-//
-// Exposure Calculation:
-// - Foragers: Individual oral doses from pollen consumption and honey feeding
-// - In-hive bees: Mean cohort doses with optional nurse bee filtering
-// - Larvae: Cohort-based doses with nurse bee pre-processing factors
-// - Drones: Cohort-based doses similar to in-hive adults
-//
-// Supported Features:
-//   - Honey degradation following first-order kinetics (DT50)
-//   - rudimentary nurse bee exposure calculation (Nursebeefix)
-//   - Thermoregulation energy allocation
-//   - Supply/demand verification with error checking
-//   - Randomized cohort processing order
-//
-// Differences to the default BEEHAVE_ecotox version of this submodel are implemented strictly to
-// ensure that the changes to the nurse bee centred consumption submodel are reflected in oral
-// dose calculations.
 package sys
 
-// regulates compartimentalized storages of the _ecotox addition
-// updates concentrations of PPP in nectar
-// corresponding process in NetLogo: TupdateInternalExposureNectar_ETOX
-// and also calculates exposure for nursebeecs
-
 import (
+	"math"
+	"math/rand/v2"
+
 	"github.com/fzeitner/nbeecs/comp"
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
-	"math"
-	"math/rand/v2"
 
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 )
 
+// EtoxStoragesNbeecs manages the compartmentalized pesticide (PPP) honey stores and calculates
+// oral doses for all colony members in the nurse bee centred (nbeecs) model version.
+//
+// It is the nbeecs counterpart of [EtoxStorages]. Differences to the BEEHAVE_ecotox version of this
+// submodel are implemented strictly to ensure that the changes of the nurse bee centred consumption
+// submodel ([NurseConsumptionEtox]) are reflected in the oral dose calculations.
+//
+// Honey Storage Model:
+// Honey is tracked in 6 compartments (ages 0-4 days plus the capped store, index 5).
+// Consumption draws from the youngest compartments first. At the end of each step, the day-4 honey
+// is merged (concentration-weighted) into the capped store and the other compartments shift by one
+// day. Concentrations only change through this merging and the optional first-order degradation (DT50).
+//
+// Exposure Calculation:
+//   - Foragers: individual oral doses from their own honey and pollen consumption; winter bees and
+//     reverted foragers (acting as nurses) are also counted as nurse doses
+//   - Nurses (in-hive cohorts aged 4 to NurseAgeMax): own consumption plus the honey and pollen
+//     they process for larvae and young adults
+//   - Other in-hive workers: own consumption; workers younger than 4 days additionally eat their
+//     priming pollen (PFPworker) themselves if nurses are insufficient
+//   - Larvae: only the directly ingested fraction (HoneyDirect, PollenDirect) from larval age 3 on;
+//     PPP in food processed by nurses is assigned to the nurses
+//   - Drones: cohort-based doses from their own consumption
+//
+// Supported Features:
+//   - Honey degradation following first-order kinetics (DT50)
+//   - Thermoregulation energy allocation
+//   - Supply/demand verification with error checking
+//   - Randomized cohort processing order (except nurse cohorts, which are processed by age)
+//   - PPP fate tracking through the colony food chain
+//
+// The nurse bee factors of BEEHAVE_ecotox (Nursebeefix) are not used in this version due to explicit
+// simulation of nurse bees making the use of these factors redundant.
+// Corresponding NetLogo process: TupdateInternalExposureNectar_ETOX (adapted for nbeecs).
 type EtoxStoragesNbeecs struct {
 	needs          *params.HoneyNeeds
 	needsPollen    *params.PollenNeeds
@@ -147,7 +146,8 @@ func (s *EtoxStoragesNbeecs) Update(w *ecs.World) {
 		}
 	}
 
-	// forager oral intake, pretty straigt forward and same for all model versions
+	// forager oral intake from their own consumption (honey baseline from ConsumptionRework);
+	// doses of winter bees and reverted foragers also count as nurse doses
 	forquery := s.foragerFilter.Query()
 	for forquery.Next() {
 		s.foragerShuffle = append(s.foragerShuffle, forquery.Entity())
@@ -284,7 +284,7 @@ func (s *EtoxStoragesNbeecs) Update(w *ecs.World) {
 	}
 	// and drones
 	s.etoxStats.CumDoseDrones, _, h, p, num = s.CalcDosePerCohort(w, s.inHive.Drones, s.inHiveEtox.DroneCohortDose, 0, s.newCons.HoneyAdultDrone, s.newCons.PollenAdultDrone, float64(1), float64(1))
-	if s.pop.DroneLarvae > 0 {
+	if num > 0 { // guard on the adult drone count used as divisor
 		s.etoxStats.MeanDoseDrones = s.etoxStats.CumDoseDrones / float64(num)
 	} else {
 		s.etoxStats.MeanDoseDrones = 0.
@@ -323,7 +323,7 @@ func (s *EtoxStoragesNbeecs) CalcDosePerCohortNursing(w *ecs.World, coh []int, d
 	Ncohortcounter = 0
 	consumed = 0.       // tracker for total honey consumed
 	hconsumed := 0.     // tracker for honey consumed only for nursing other bees/larvae
-	pconsumedtotal = 0. // tracker for pollen consumed only for nursing other bees/larvae
+	pconsumedtotal = 0. // tracker for total pollen consumed by nurses (nursing share plus their own need)
 
 	for i := 4; i <= s.nglobals.NurseAgeMax; i++ {
 		ETOX_PPPOralDose := 0.
@@ -362,7 +362,8 @@ func (s *EtoxStoragesNbeecs) CalcDosePerCohortNursing(w *ecs.World, coh []int, d
 }
 
 func (s *EtoxStoragesNbeecs) CalcDosePerCohortHPGWorkers(w *ecs.World, coh []int, dose []float64, init_honeyenergy float64, honey_need float64, pollen_need float64, SuffNurses bool) (CumDose float64, cohortcounter int, consumed float64, pconsumed float64, num int) {
-	// dose calculation for worker aged <4 days when nurses cannot provide enough protein for them and they eat increased pollen themselves
+	// dose calculation for all non-nurse in-hive worker cohorts (younger than 4 days or older than NurseAgeMax);
+	// workers younger than 4 days additionally eat their priming pollen (PFPworker/4) themselves if nurses are insufficient
 	CumDose = 0.
 	cohortcounter = 0
 	consumed = 0. // tracker for total honey consumed

@@ -10,13 +10,17 @@ import (
 )
 
 // FixedTermination terminates the simulation after the number of ticks
-// given in [params.Termination.MaxTicks].
+// given in [params.Termination.MaxTicks], and handles colony death.
 //
-// This system manages simulation ending conditions based on either a fixed
-// time duration or colony extinction. The simulation will terminate when:
-// 1. The population reaches zero (if extinction termination is enabled)
-// 2. The maximum number of simulation steps is reached
-// 3. The population is below the critical colony size at the end of the year (if enabled)
+// The colony dies (all adult bees are removed) when:
+//   - the honey stores are empty (from the second step on), as in BEEHAVE
+//   - [params.Termination.WinterCritExtinction] is enabled and the number of adult workers
+//     is below [params.Termination.CritColonySizeWinter] at the turn of a year (every 365 ticks)
+//
+// The simulation terminates when:
+//  1. the maximum number of simulation steps ([params.Termination.MaxTicks]) is reached
+//  2. [params.Termination.OnExtinction] is enabled and the colony dies or the total
+//     population reaches zero
 //
 // Termination is handled by setting the termination flag in the resource,
 // which the simulation framework checks to stop execution.

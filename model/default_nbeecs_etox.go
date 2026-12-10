@@ -40,18 +40,18 @@ func DefaultNbeecsEtox(p params.Params, pe params.ParamsEtox, pn params.ParamsNb
 	app.AddSystem(&sys.EggLaying{})            // unchanged to beecs
 	app.AddSystem(&sys.TransitionForagers{})   // unchanged to beecs
 
-	app.AddSystem(&sys.CountPopulationNbeecs{}) // unchanged to beecs
+	app.AddSystem(&sys.CountPopulationNbeecs{}) // nbeecs version; also counts nurses, winter bees and reverted foragers
 	app.AddSystem(&sys.NurseRecruitment{})      // calculates need of nurses based on population dynamics and nursing metrics from the last step; determines available nurses for broodcare and consumption
-	app.AddSystem(&sys.Nursebroodcare{})        // new nurse based brood care process
+	app.AddSystem(&sys.Nursebroodcare{})        // new nurse based brood care process (if turned on)
 
 	app.AddSystem(&sys.NewCohorts{})            // unchanged to beecs
-	app.AddSystem(&sys.CountPopulationNbeecs{}) // unchanged to beecs
+	app.AddSystem(&sys.CountPopulationNbeecs{}) // nbeecs version; also counts nurses, winter bees and reverted foragers
 
 	app.AddSystem(&sys.ForagingEtox{})          // introduced the uptake of PPP into foragers and the hive through contaminated honey/pollen
 	app.AddSystem(&sys.MortalityForagers{})     // unchanged to beecs
 	app.AddSystem(&sys.MortalityForagersEtox{}) // introduced ETOXMortality as an additional process for foragers after normal foraging mortality, analogous to BEEHAVE_ecotox
 
-	app.AddSystem(&sys.CountPopulationNbeecs{}) // unchanged to beecs
+	app.AddSystem(&sys.CountPopulationNbeecs{}) // nbeecs version; also counts nurses, winter bees and reverted foragers
 	app.AddSystem(&sys.NurseConsumptionEtox{})  // regulates all consumption of honey and pollen with consideration of nurse bee feeding
 	app.AddSystem(&sys.EtoxStoragesNbeecs{})    // regulates in-hive exposure and fate of PPP for nurse centered model logic
 
@@ -60,7 +60,7 @@ func DefaultNbeecsEtox(p params.Params, pe params.ParamsEtox, pn params.ParamsNb
 	return app
 }
 
-// WithSystems sets up a beecs model with the given systems instead of the default ones.
+// WithSystemsNbeecsEtox sets up an nbeecs-ecotox model with the given systems instead of the default ones.
 //
 // If the argument m is nil, a new model instance is created.
 // If it is non-nil, the model is reset and re-used, saving some time for initialization and memory allocation.

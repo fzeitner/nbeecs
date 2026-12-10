@@ -1,3 +1,13 @@
+package globals
+
+import (
+	"math"
+
+	"github.com/fzeitner/nbeecs/comp"
+
+	"github.com/mlange-42/ark/ecs"
+)
+
 // PatchFactory provides helper functions for creating flower patch entities.
 //
 // This factory simplifies the creation of flower patches with all required components
@@ -5,10 +15,10 @@
 // scripted resource dynamics, and coordinates are automatically generated if not provided.
 //
 // Factory features:
-// - Three patch types: Constant, Seasonal, Scripted resource dynamics
-// - Automatic coordinate generation in circular arrangement around colony
-// - Full component initialization for realistic patch simulation
-// - Validation to ensure exactly one patch type per patch
+//   - Three patch types: Constant, Seasonal, Scripted resource dynamics
+//   - Automatic coordinate generation in circular arrangement around colony
+//   - Full component initialization for realistic patch simulation
+//   - Validation to ensure exactly one patch type per patch
 //
 // Components added per patch:
 //   - PatchProperties: Maximum resources, concentrations, detection probability
@@ -21,16 +31,6 @@
 //   - Dance: Communication parameters
 //   - Visits: Daily visitation tracking
 //   - Patch type: Exactly one of ConstantPatch, SeasonalPatch, ScriptedPatch
-package globals
-
-import (
-	"math"
-
-	"github.com/fzeitner/nbeecs/comp"
-
-	"github.com/mlange-42/ark/ecs"
-)
-
 type PatchFactory struct {
 	builder *ecs.Map9[
 		comp.PatchProperties, comp.Coords,

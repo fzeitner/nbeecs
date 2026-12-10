@@ -1,3 +1,13 @@
+package sys
+
+import (
+	"github.com/fzeitner/nbeecs/comp"
+	"github.com/fzeitner/nbeecs/util"
+
+	"github.com/mlange-42/ark-tools/resource"
+	"github.com/mlange-42/ark/ecs"
+)
+
 // ReplenishPatches manages flower patch resource regeneration and seasonality.
 //
 // This system implements three types of patch behavior for simulating realistic
@@ -29,17 +39,6 @@
 // This system provides the temporal dimension to foraging simulations, enabling
 // realistic seasonal resource availability and experimental control over environmental
 // conditions affecting colony foraging success and resource accumulation.
-package sys
-
-import (
-	"github.com/fzeitner/nbeecs/comp"
-	"github.com/fzeitner/nbeecs/util"
-
-	"github.com/mlange-42/ark-tools/resource"
-	"github.com/mlange-42/ark/ecs"
-)
-
-// ReplenishPatches resets and replenishes flower patches to their current maximum nectar and pollen.
 type ReplenishPatches struct {
 	time   *resource.Tick
 	filter *ecs.Filter3[comp.PatchProperties, comp.Resource, comp.Visits]

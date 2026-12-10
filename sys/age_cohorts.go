@@ -1,18 +1,3 @@
-// AgeCohorts advances all cohort-based age classes to the next day's cohort.
-// This system handles the daily progression of bees through developmental stages:
-// eggs → larvae → pupae → in-hive bees. It does not handle transition from
-// in-hive bees to foragers, which is managed by other systems.
-//
-// The cohort approach divides populations into age groups by day, allowing
-// the simulation to track age-specific behaviors and mortality.
-//
-// 1. New in-hive bees (emerged from pupae) are saved for initialization later
-// 2. In-hive bee cohorts shift up, with cohort 0 reset
-// 3. Pupal cohorts shift up, receiving the oldest larvae
-// 4. Larval cohorts shift up, receiving the oldest eggs
-// 5. Egg cohorts shift up, with cohort 0 reset for new egg layings
-//
-// This creates the daily aging effect where bees move through their life stages.
 package sys
 
 import (
@@ -21,6 +6,21 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
+// AgeCohorts advances all cohort-based age classes to the next day's cohort.
+// This system handles the daily progression of bees through developmental stages:
+// eggs → larvae → pupae → in-hive bees. It does not handle transition from
+// in-hive bees to foragers, which is managed by other systems.
+//
+// The cohort approach divides populations into age groups by day, allowing
+// the simulation to track age-specific behaviors and mortality.
+//
+//  1. New in-hive bees (emerged from pupae) are saved for initialization later
+//  2. In-hive bee cohorts shift up, with cohort 0 reset
+//  3. Pupal cohorts shift up, receiving the oldest larvae
+//  4. Larval cohorts shift up, receiving the oldest eggs
+//  5. Egg cohorts shift up, with cohort 0 reset for new egg layings
+//
+// This creates the daily aging effect where bees move through their life stages.
 type AgeCohorts struct {
 	eggs       *globals.Eggs
 	larvae     *globals.Larvae

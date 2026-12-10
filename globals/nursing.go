@@ -10,22 +10,23 @@ import "github.com/mlange-42/ark/ecs"
 // colony needs through these control variables.
 //
 // Key Concepts:
-// - Nurse Workload: Ratio of required pollen processing to nursing capacity
-// - Workforce Flexibility: Dynamic integration of winter bees and reverted foragers
-// - Consumption Allocation: Direct vs. nurse-mediated feeding distribution
+//   - Nurse Workload: Ratio of required pollen processing to nursing capacity
+//   - Workforce Flexibility: Dynamic integration of winter bees and reverted foragers
+//   - Consumption Allocation: Direct vs. nurse-mediated feeding distribution
 //
 // Control Mechanisms:
-// - AbortNursing: Triggers complete brood starvation when nurse shortage is severe
-// - ReductionPossible: Enables nursing force downsizing when resources are limited
-// - KillDrones: Kills drones when nursing capacity drops critically; based on eviction of drones from hive during scarcity of resources
+//   - AbortNursing: Triggers the death of all eggs and larvae when no nurses are left
+//   - ReductionPossible: Allows the maximum nurse age to be reduced when nursing capacity exceeds demand
+//   - KillDrones: Kills drones when nursing capacity drops critically; based on eviction of drones from hive during scarcity of resources
 type NursingGlobals struct {
 	SufficientNurses  bool // Boolean indicating whether there were sufficient nurse bees to consume larval pollen last timestep.
 	ReductionPossible bool // Boolean indicating whether a reduction in the nursing force is possible
-	AbortNursing      bool // can only be turned true if there is a severe lack of nurses and makes all brood starve next day
+	AbortNursing      bool // set if no nurses are left at the consumption step; makes all eggs and larvae die next day (pupae are not affected)
 	KillDrones        bool // can only be turned on once the amount of available nurses gets reduced below the minimum threshold (200 atm, based on Kama and Shpigler 2025); kills all adult drones that are still dependent on being fed
 
-	NurseAgeMax   int     // current maximum age of nurse bees
-	NurseWorkLoad float64 // key variable regulating nurse bee processes. Calculated from the amount of pollen nurse bees need to eat for the colony divided by the amount of pollen that can normally be eaten by the currently available nurses.
+	NurseAgeMax        int     // current maximum age of nurse bees
+	TotalNursesLastDay int     // total nurses at the previous day's consumption step (set by NurseConsumption/NurseConsumptionEtox, used by NurseRecruitment)
+	NurseWorkLoad      float64 // key variable regulating nurse bee processes. Calculated from the amount of pollen nurse bees need to eat for the colony divided by the amount of pollen that can normally be eaten by the currently available nurses.
 
 	Total_honey           float64 // amount of total honey to be taken in by nurses on top of their own intake this timestep [mg/d]
 	Total_pollen          float64 // amount of total pollen to be taken in by nurses on top of their own intake this timestep [mg/d]
@@ -52,20 +53,20 @@ type NursingGlobals struct {
 // utilization, and colony nutritional status.
 //
 // Statistical Categories:
-// - Consumption Metrics: Intake ranges for honey and pollen per nurse
-// - Population Structure: Distribution of nursing and non-nursing adult workers
-// - Workforce Composition: Mixed nursing from regular nurses, winter bees, and reverted foragers
+//   - Consumption Metrics: Intake ranges for honey and pollen per nurse
+//   - Population Structure: Distribution of nursing and non-nursing adult workers
+//   - Workforce Composition: Mixed nursing from regular nurses, winter bees, and reverted foragers
 //
 // These statistics are used for:
-// - Adaptive parameter adjustment (e.g., nurse age ranges)
-// - Performance monitoring and model validation
-// - Visualization
-// - Subsystem coordination and regulation
+//   - Adaptive parameter adjustment (e.g., nurse age ranges)
+//   - Performance monitoring and model validation
+//   - Visualization
+//   - Subsystem coordination and regulation
 type NursingStats struct {
 	MaxPollenIntake  float64 // current maximum of pollen intake per nurse [mg/day]
 	MeanPollenIntake float64 // current mean pollen intake per nurse [mg/day]
-	MaxHoneyIntake   float64 // current maximum of pollen intake per nurse [mg/day]
-	MeanHoneyIntake  float64 // current mean pollen intake per nurse [mg/day]
+	MaxHoneyIntake   float64 // current maximum of honey intake per nurse [mg/day]
+	MeanHoneyIntake  float64 // current mean honey intake per nurse [mg/day]
 
 	//NL_ratio float64 // current nurse:larva ratio; only to be used as an observer metric
 

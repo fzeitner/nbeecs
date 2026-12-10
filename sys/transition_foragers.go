@@ -1,7 +1,17 @@
+package sys
+
+import (
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
+
+	"github.com/mlange-42/ark-tools/resource"
+	"github.com/mlange-42/ark/ecs"
+)
+
 // TransitionForagers converts in-hive bees reaching foraging age into forager squadrons.
 //
 // This system implements the age-based transition from in-hive duties to foraging activities.
-// Bees that reach or exceed the Age of First Foraging (AFF) are converted into forager
+// Bees that reach or exceed the age of first foraging (AFF, [globals.AgeFirstForaging]) are converted into forager
 // squadrons based on the configured squadron size (default = 100).
 //
 // Forager Organization:
@@ -16,18 +26,6 @@
 //
 // The system saves new squadrons in temporary storage for initialization in the foraging
 // module, ensuring they don't appear in population counting statistics prematurely.
-package sys
-
-import (
-	"github.com/fzeitner/nbeecs/globals"
-	"github.com/fzeitner/nbeecs/params"
-
-	"github.com/mlange-42/ark-tools/resource"
-	"github.com/mlange-42/ark/ecs"
-)
-
-// TransitionForagers transitions all in-hive bees of age equal or above [globals.AgeFirstForaging.Aff]
-// to forager squadrons.
 type TransitionForagers struct {
 	time       *resource.Tick
 	params     *params.Foragers

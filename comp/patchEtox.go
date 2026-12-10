@@ -8,9 +8,9 @@ package comp
 // encounter during their visits, which should account for any temporal degradation or depletion.
 //
 // The three-dimensional exposure pathway includes:
-// - Oral exposure via contaminated nectar consumption
-// - Oral exposure via contaminated pollen collection and consumption
-// - Contact exposure during flower visitation and resource collection
+//   - Oral exposure via contaminated nectar consumption
+//   - Oral exposure via contaminated pollen collection and consumption
+//   - Contact exposure during flower visitation and resource collection
 type PatchPropertiesEtox struct {
 	PPPconcentrationNectar float64 // PPP concentration in nectar [mug/kJ]
 	PPPconcentrationPollen float64 // PPP concentration in pollen [mug/g]
@@ -24,9 +24,9 @@ type PatchPropertiesEtox struct {
 // application events and may decline over time due to degradation processes.
 //
 // The three exposure pathways mirror those in PatchPropertiesEtox:
-// - Nectar pesticide content (oral pathway)
-// - Pollen pesticide content (oral pathway)
-// - Surface pesticide residues (contact pathway)
+//   - Nectar pesticide content (oral pathway)
+//   - Pollen pesticide content (oral pathway)
+//   - Surface pesticide residues (contact pathway)
 type ResourceEtox struct {
 	PPPconcentrationNectar float64 // PPP concentration in nectar [mug/kJ]
 	PPPconcentrationPollen float64 // PPP concentration in pollen [mug/g]

@@ -1,8 +1,3 @@
-// Package comp defines entity components for ECS-based simulation.
-//
-// This package contains all component structures that are attached to entities
-// in the simulation. Each component represents a specific aspect or capability
-// of simulation entities (foragers, patches, etc.).
 package comp
 
 import (

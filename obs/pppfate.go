@@ -8,8 +8,6 @@ import (
 
 // PPPFateObs is an observer that notes any and all flows of PPP once it has been picked up by
 // foragers. It was primarily used to create mass balances of PPP inside and outside of the hive.
-//
-// For example use see _examples/beecs_ecotox/PPP_massbalance
 type PPPFateObs struct {
 	pppfate *globals.PPPFate
 	stores  *globals.StoragesEtox

@@ -1,13 +1,3 @@
-// CalcForagingPeriod calculates the daily foraging period for the simulation.
-//
-// This system manages the daily time window during which foraging activities can
-// occur. The foraging period varies throughout the year based on seasonal data,
-// reflecting natural variations in daylight hours and weather conditions that
-// affect bee foraging behavior.
-//
-// The system supports both deterministic year sequences and random year selection
-// to capture inter-annual variability in foraging conditions. The foraging period
-// is expressed in seconds available for foraging each day.
 package sys
 
 import (
@@ -20,6 +10,16 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
+// CalcForagingPeriod calculates the daily foraging period for the simulation.
+//
+// This system manages the daily time window during which foraging activities can
+// occur. The foraging period varies throughout the year based on seasonal data,
+// reflecting natural variations in daylight hours and weather conditions that
+// affect bee foraging behavior.
+//
+// The system supports both deterministic year sequences and random year selection
+// to capture inter-annual variability in foraging conditions. The foraging period
+// is expressed in seconds available for foraging each day.
 type CalcForagingPeriod struct {
 	time         *resource.Tick
 	periodParams *params.ForagingPeriod

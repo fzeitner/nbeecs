@@ -11,12 +11,12 @@ type ConsumptionRework struct {
 
 	HoneyWorkerLarva  []float64 // reworked honey needs per larva per day; now differentiates between each larval stage [mg/d]
 	PollenWorkerLarva []float64 // reworked pollen needs per larva per day; now differentiates between each larval stage [mg/d]
-	HWLtotal          float64   // HoneyWorkerLarva_total --> total amount of honey necessary to rear one worker larva [mg/d]
+	HWLtotal          float64   // HoneyWorkerLarva_total --> total amount of honey necessary to rear one worker larva [mg]
 	PWLtotal          float64   // PollenWorkerLarva_total --> total amount of pollen necessary to rear one worker larva [mg]
-	PFPworker         float64   // PollenForPriming of HPG (hypopharyngeal glands) of workers, added on consumption over the first 4 days of adult life [mg/d]
+	PFPworker         float64   // PollenForPriming of HPG (hypopharyngeal glands) of workers, added on consumption over the first 4 days of adult life [mg]
 
-	HoneyDroneLarva  []float64 // reworked honey needs per larva per day; now differentiates between each larval stage [%/d]
-	PollenDroneLarva []float64 // reworked pollen needs per larva per day; now differentiates between each larval stage [%/d]
+	HoneyDroneLarva  []float64 // reworked honey needs per larva per day; now differentiates between each larval stage [mg/d]
+	PollenDroneLarva []float64 // reworked pollen needs per larva per day; now differentiates between each larval stage [mg/d]
 	HDLtotal         float64   // HoneyDroneLarva_total --> total amount of honey necessary to rear one drone larva [mg]
 	PDLtotal         float64   // PollenDroneLarva_total --> total amount of pollen necessary to rear one drone larva [mg]
 	PFPdrone         float64   // PollenForPriming sexual maturity in drones, added on baseline consumption over the first 9 days of adult life [mg]

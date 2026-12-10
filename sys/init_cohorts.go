@@ -1,3 +1,12 @@
+package sys
+
+import (
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
+
+	"github.com/mlange-42/ark/ecs"
+)
+
 // InitCohorts initializes and adds the resources
 // [globals.Eggs], [globals.Larvae], [globals.Pupae] and [globals.InHive].
 //
@@ -18,18 +27,6 @@
 // The [globals.NewCohorts] resource serves as temporary storage for bees transitioning
 // between developmental stages, enabling proper decoupling of cohort transitions from
 // counting operations.
-
-package sys
-
-import (
-	"github.com/fzeitner/nbeecs/globals"
-	"github.com/fzeitner/nbeecs/params"
-
-	"github.com/mlange-42/ark/ecs"
-)
-
-// InitCohorts initializes and adds the resources
-// [globals.Eggs], [globals.Larvae], [globals.Pupae] and [globals.InHive].
 type InitCohorts struct {
 	eggs       globals.Eggs
 	larvae     globals.Larvae

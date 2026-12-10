@@ -1,3 +1,16 @@
+package sys
+
+import (
+	"math/rand/v2"
+
+	"github.com/fzeitner/nbeecs/comp"
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
+
+	"github.com/mlange-42/ark-tools/resource"
+	"github.com/mlange-42/ark/ecs"
+)
+
 // InitEtox initializes environmental toxicology systems for pesticide effect simulations.
 //
 // This system sets up the comprehensive ecotoxicological framework that enables
@@ -25,21 +38,6 @@
 //   - Individual random thresholds for variation in pesticide susceptibility
 //   - Supports stochastic mortality modeling in effect systems
 //   - Enables individual variation in dose-response relationships
-package sys
-
-import (
-	"math/rand/v2"
-
-	"github.com/fzeitner/nbeecs/comp"
-	"github.com/fzeitner/nbeecs/globals"
-	"github.com/fzeitner/nbeecs/params"
-
-	"github.com/mlange-42/ark-tools/resource"
-	"github.com/mlange-42/ark/ecs"
-)
-
-// InitEtox initializes and adds the resources
-// necessary to simulate beecs_ecotox.
 type InitEtox struct {
 	larvaeEtox globals.LarvaeEtox
 	inHiveEtox globals.InHiveEtox

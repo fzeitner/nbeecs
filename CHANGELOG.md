@@ -91,3 +91,15 @@ Version archived on Zenodo for the article in *Journal name* (TODO(author): refe
   (`StoragesEtox.HoneyShortfall`) and removed from the etox compartments at the end of the day,
   so both stores stay in sync. `EtoxStorages` already contains the same fix in beecs-ecotox v0.6.0.
   Results of runs that never run out of honey are unaffected.
+- `EtoxStoragesNbeecs` and `EtoxStorages`: `MeanDoseDrones` divided by the number of adult drones
+  but only checked for drone larvae, so it could become NaN when there were drone larvae but no
+  adult drones. It is now calculated whenever adult drones are present; this also means it now
+  reports the actual mean dose (instead of 0) when there are adult drones but no drone larvae.
+- `NurseRecruitment`: the minimum nurse threshold (max(50% of the previous day's nurses, 200))
+  used the current nurse count instead of the previous day's, because the counting had been moved
+  to `CountPopulationNbeecs`. The threshold was therefore effectively always 200 nurses. The nurse
+  count is now stored at the end of `NurseConsumption`/`NurseConsumptionEtox`
+  (`NursingGlobals.TotalNursesLastDay`), so losing half of the nurses or more within one day
+  triggers the emergency recruitment again.
+- Code documentation: corrected comments that did not match the code (nbeecs systems, globals and
+  parameter units) and moved file header comments from the package documentation to their types.

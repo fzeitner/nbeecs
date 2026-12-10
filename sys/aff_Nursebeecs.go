@@ -1,24 +1,3 @@
-// CalcAffNbeecs implements enhanced Age of First Foraging calculation with nurse-centered dynamics.
-//
-// The age of first foraging (AFF) determines when worker bees transition from
-// in-hive duties to foraging. This system dynamically adjusts AFF based on:
-// - Food store levels (honey and pollen availability)
-// - Population structure (brood requirements)
-// - Consumption patterns (energy needs)
-// - Environmental factors (seasonal influences)
-//
-// The AFF is adjusted using the following thresholds and rules:
-// - Pollen stores below 50% of ideal: decrease AFF by 1 day
-// - Honey stores below threshold based on consumption: decrease AFF by 2 days
-// - Low forager-to-worker ratio (< 0.3): decrease AFF by 1 day
-// - High brood ratio (> 10% of maximum): increase AFF by 2 days
-// - Zero pollen (new logic): AFF decreased by 1 additional day (instead of PFN criterion)
-//
-// The AFF change is limited to ±1 day per update and bounded by minimum/maximum
-// parameters.
-// This implementation ensures consistency with the old AFF system and the enhanced nurse bee
-// and consumption systems for improved colony behavior simulation.
-
 package sys
 
 import (
@@ -29,8 +8,26 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// CalcAff calculates the age of first foraging,
-// based on population structure and stores of the hive.
+// CalcAffNbeecs calculates the age of first foraging (AFF) in the nbeecs model version.
+//
+// The age of first foraging (AFF) determines when worker bees transition from
+// in-hive duties to foraging. This system dynamically adjusts AFF based on:
+//   - Food store levels (honey and pollen availability)
+//   - Population structure (brood and forager ratios)
+//   - Honey consumption (energy needs)
+//
+// The AFF is adjusted using the following thresholds and rules:
+//   - Pollen stores below 50% of ideal: decrease AFF by 1 day
+//   - Protein criterion: with [params.NursingRework].NewNursingLogic, empty pollen stores decrease
+//     AFF by 1 day; otherwise ProteinFactorNurses below 1.0 decreases AFF by 1 day (BEEHAVE rule)
+//   - Honey stores below 35 days of consumption: decrease AFF by 2 days
+//   - Low forager-to-in-hive-worker ratio (< 0.3): decrease AFF by 1 day
+//   - High brood ratio (> 10% of maximum brood): increase AFF by 2 days
+//   - AFF more than 7 days below or above the base value: 1 day towards the base value
+//
+// The AFF change is limited to ±1 day per update and bounded by minimum/maximum
+// parameters. This keeps the system consistent with the original AFF system ([CalcAff])
+// while working with the nurse bee centred consumption systems.
 type CalcAffNbeecs struct {
 	affParams    *params.AgeFirstForaging
 	energyParams *params.EnergyContent

@@ -1,3 +1,11 @@
+package sys
+
+import (
+	"github.com/fzeitner/nbeecs/globals"
+
+	"github.com/mlange-42/ark/ecs"
+)
+
 // NewCohorts initializes new in-hive bee and drone cohorts each simulation tick.
 //
 // This system implements a timing sequence that replicates the behavior
@@ -17,14 +25,6 @@
 // The timing difference affects quantitative model results to a small, but noticable degree;
 // especially for brood population dynamics, as brood care decisions would be made with
 // different population counts if new adults were counted earlier.
-package sys
-
-import (
-	"github.com/fzeitner/nbeecs/globals"
-
-	"github.com/mlange-42/ark/ecs"
-)
-
 type NewCohorts struct {
 	inHive     *globals.InHive
 	newCohorts *globals.NewCohorts

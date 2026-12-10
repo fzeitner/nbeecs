@@ -45,10 +45,10 @@ func (s *CountPopulation) Finalize(w *ecs.World) {}
 // count performs the actual population counting, summarizing the colony
 // population by developmental stage and calculating totals:
 //
-// - Eggs, larvae, pupae are counted from cohort arrays
-// - In-hive bees are counted from cohort arrays
-// - Foragers are counted via entity query (multiplied by squadron size)
-// - Totals are calculated for brood, adults, and entire population
+//   - Eggs, larvae, pupae are counted from cohort arrays
+//   - In-hive bees are counted from cohort arrays
+//   - Foragers are counted via entity query (multiplied by squadron size)
+//   - Totals are calculated for brood, adults, and entire population
 //
 // These counts are used throughout the simulation for behavioral decisions,
 // resource allocation, and statistical analysis.

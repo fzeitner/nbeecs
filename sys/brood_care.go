@@ -1,13 +1,3 @@
-// BroodCare calculates and applies brood mortality based on food or nursing shortage.
-//
-// This system implements colony-level brood management by removing excess or starving
-// brood when colony resources are insufficient. Brood mortality occurs due to two
-// primary factors:
-// 1. Nurse shortage - when brood exceeds the nursing capacity of the colony
-// 2. Food shortage - when inadequate pollen prevents proper larval feeding
-//
-// The mortality is applied in a priority order: drone eggs → drone larvae →
-// worker eggs → worker larvae. Pupae and eggs are only affected by nurse shortage.
 package sys
 
 import (
@@ -19,6 +9,16 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
+// BroodCare calculates and applies brood mortality based on food or nursing shortage.
+//
+// This system implements colony-level brood management by removing excess or starving
+// brood when colony resources are insufficient. Brood mortality occurs due to two
+// primary factors:
+//  1. Nurse shortage - when brood exceeds the nursing capacity of the colony
+//  2. Food shortage - when inadequate pollen prevents proper larval feeding
+//
+// The mortality is applied in a priority order: drone eggs → drone larvae →
+// worker eggs → worker larvae. Pupae and eggs are only affected by nurse shortage.
 type BroodCare struct {
 	nurseParams *params.Nursing
 
@@ -60,12 +60,12 @@ func (s *BroodCare) Update(w *ecs.World) {
 func (s *BroodCare) Finalize(w *ecs.World) {}
 
 // killBrood removes brood from the colony based on the following priority:
-// 1. Drone eggs (only if nurse shortage)
-// 2. Drone larvae
-// 3. Worker eggs (only if nurse shortage)
-// 4. Worker larvae
-// 5. Drone pupae (only if nurse shortage)
-// 6. Worker pupae (only if nurse shortage)
+//  1. Drone eggs (only if nurse shortage)
+//  2. Drone larvae
+//  3. Worker eggs (only if nurse shortage)
+//  4. Worker larvae
+//  5. Drone pupae (only if nurse shortage)
+//  6. Worker pupae (only if nurse shortage)
 //
 // This priority reflects the colony's tendency to prioritize worker production
 // over drones when resources are limited.

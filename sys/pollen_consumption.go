@@ -1,14 +1,3 @@
-// PollenConsumption manages the colony's protein needs and pollen consumption.
-// This system is critical for brood rearing and adult bee nutrition.
-//
-// The system handles four key functions:
-// 1. Calculates daily pollen requirements for adults and larvae
-// 2. Deducts consumed pollen from stores
-// 3. Updates the ideal pollen store level based on consumption
-// 4. Manages the factor (ProteinFactorNurses, PFN) that affects brood quality and mortality
-//
-// This system only operates during default BEEHAVE or BEEHAVE_ecotox model runs and is not used in
-// the nurse bee centred (nbeecs) model version.
 package sys
 
 import (
@@ -21,6 +10,17 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
+// PollenConsumption manages the colony's protein needs and pollen consumption.
+// This system is critical for brood rearing and adult bee nutrition.
+//
+// The system handles four key functions:
+//  1. Calculates daily pollen requirements for adults and larvae
+//  2. Deducts consumed pollen from stores
+//  3. Updates the ideal pollen store level based on consumption
+//  4. Manages the factor (ProteinFactorNurses, PFN) that affects brood quality and mortality
+//
+// This system only operates during default BEEHAVE or BEEHAVE_ecotox model runs and is not used in
+// the nurse bee centred (nbeecs) model version.
 type PollenConsumption struct {
 	needs       *params.PollenNeeds
 	storeParams *params.Stores

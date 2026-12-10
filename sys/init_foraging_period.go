@@ -1,3 +1,19 @@
+package sys
+
+import (
+	"fmt"
+	"io/fs"
+	"log"
+	"os"
+
+	"github.com/fzeitner/nbeecs/data"
+	"github.com/fzeitner/nbeecs/globals"
+	"github.com/fzeitner/nbeecs/params"
+	"github.com/fzeitner/nbeecs/util"
+
+	"github.com/mlange-42/ark/ecs"
+)
+
 // InitForagingPeriod loads and initializes daily foraging period data for the simulation.
 //
 // This system provides the foraging period information that determines when bees can
@@ -18,22 +34,6 @@
 //   - All data sources must provide values in multiples of 365
 //   - Invalid file formats or array lengths trigger errors
 //   - Ensures consistent daily foraging period data for each simulation year
-package sys
-
-import (
-	"fmt"
-	"io/fs"
-	"log"
-	"os"
-
-	"github.com/fzeitner/nbeecs/data"
-	"github.com/fzeitner/nbeecs/globals"
-	"github.com/fzeitner/nbeecs/params"
-	"github.com/fzeitner/nbeecs/util"
-
-	"github.com/mlange-42/ark/ecs"
-)
-
 type InitForagingPeriod struct {
 	periodData globals.ForagingPeriodData
 }

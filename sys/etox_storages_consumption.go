@@ -1,30 +1,3 @@
-// EtoxStorages manages compartmentalized pesticide storage and exposure calculation for colony members.
-// Corresponding NetLogo process: TupdateInternalExposureNectar_ETOX
-//
-// This system implements classic BEEHAVE_ecotox exposure modeling with:
-// - Age-structured honey storage with temporal compartmentalization (6 age classes)
-// - Cohort-based dose calculation for in-hive bees, larvae, and drones
-// - Individual-level dose tracking for foragers
-// - Nurse bee exposure and filtering effects
-// - PPP fate tracking through the colony food chain
-//
-// Honey Storage Model:
-// The system implements honey metabolism where nectar concentration changes as honey
-// ages and is redistributed throughout the colony. Honey is managed in 6 age classes (0-5 days),
-// with fresh nectar each day and progressive redistribution to capped stores.
-//
-// Exposure Calculation:
-// - Foragers: Individual oral doses from pollen consumption and honey feeding
-// - In-hive bees: Mean cohort doses with optional nurse bee filtering
-// - Larvae: Cohort-based doses with nurse bee pre-processing factors
-// - Drones: Cohort-based doses similar to in-hive adults
-//
-// Supported Features:
-//   - Honey degradation following first-order kinetics (DT50)
-//   - rudimentary nurse bee exposure calculation (Nursebeefix)
-//   - Thermoregulation energy allocation
-//   - Supply/demand verification with error checking
-//   - Randomized cohort processing order
 package sys
 
 import (
@@ -39,6 +12,33 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
+// EtoxStorages manages compartmentalized pesticide storage and exposure calculation for colony members.
+// Corresponding NetLogo process: TupdateInternalExposureNectar_ETOX
+//
+// This system implements classic BEEHAVE_ecotox exposure modeling with:
+//   - Age-structured honey storage with temporal compartmentalization (6 age classes)
+//   - Cohort-based dose calculation for in-hive bees, larvae, and drones
+//   - Individual-level dose tracking for foragers
+//   - Nurse bee exposure and filtering effects
+//   - PPP fate tracking through the colony food chain
+//
+// Honey Storage Model:
+// The system implements honey metabolism where nectar concentration changes as honey
+// ages and is redistributed throughout the colony. Honey is managed in 6 age classes (0-5 days),
+// with fresh nectar each day and progressive redistribution to capped stores.
+//
+// Exposure Calculation:
+//   - Foragers: Individual oral doses from pollen consumption and honey feeding
+//   - In-hive bees: Mean cohort doses with optional nurse bee filtering
+//   - Larvae: Cohort-based doses with nurse bee pre-processing factors
+//   - Drones: Cohort-based doses similar to in-hive adults
+//
+// Supported Features:
+//   - Honey degradation following first-order kinetics (DT50)
+//   - rudimentary nurse bee exposure calculation (Nursebeefix)
+//   - Thermoregulation energy allocation
+//   - Supply/demand verification with error checking
+//   - Randomized cohort processing order
 type EtoxStorages struct {
 	needs          *params.HoneyNeeds
 	needsPollen    *params.PollenNeeds
@@ -212,7 +212,7 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 
 	// inhive drones, all cohorts work with a mean dose per cohort that gets calculated based on number of individuals in that cohort and their consumption rates
 	s.etoxStats.CumDoseDrones, _, h, p, num = s.CalcDosePerCohort(w, s.inHive.Drones, s.inHiveEtox.DroneCohortDose, s.stores.EtoxEnergyThermo, s.needs.Drone, s.needsPollen.Drone, float64(1), float64(1))
-	if s.pop.DroneLarvae > 0 {
+	if num > 0 { // guard on the adult drone count used as divisor
 		s.etoxStats.MeanDoseDrones = s.etoxStats.CumDoseDrones / float64(num)
 	} else {
 		s.etoxStats.MeanDoseDrones = 0.

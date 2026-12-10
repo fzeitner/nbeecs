@@ -1,16 +1,3 @@
-// EggLaying produces new worker and drone eggs,
-// based on seasonal egg laying capacity and available nurse bees.
-//
-// 1. Calculate seasonal egg laying rate (ELR) based on time of year
-// 2. If nursing limit is enabled, adjust ELR based on available nurse capacity
-// 3. Ensure ELR doesn't exceed maximum eggs per day
-// 4. Limit eggs available by brood cell capacity
-// 5. Calculate drone eggs if within drone season
-// 6. Allocate worker and drone eggs to the first cohort
-//
-// The system uses the seasonal function to account for the natural variation
-// in egg laying throughout the year, with peak production in spring/summer
-// and reduced or no laying in winter.
 package sys
 
 import (
@@ -24,6 +11,19 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
+// EggLaying produces new worker and drone eggs,
+// based on seasonal egg laying capacity and available nurse bees.
+//
+//  1. Calculate seasonal egg laying rate (ELR) based on time of year
+//  2. If nursing limit is enabled, adjust ELR based on available nurse capacity
+//  3. Ensure ELR doesn't exceed maximum eggs per day
+//  4. Limit eggs available by brood cell capacity
+//  5. Calculate drone eggs if within drone season
+//  6. Allocate worker and drone eggs to the first cohort
+//
+// The system uses the seasonal function to account for the natural variation
+// in egg laying throughout the year, with peak production in spring/summer
+// and reduced or no laying in winter.
 type EggLaying struct {
 	time        *resource.Tick
 	eggs        *globals.Eggs

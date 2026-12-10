@@ -17,10 +17,10 @@ import (
 //
 // This system handles mortality for all colony members except foragers, which are
 // managed separately. It applies daily background mortality rates to:
-// - Worker and drone eggs
-// - Worker and drone larvae
-// - Worker and drone pupae
-// - Worker and drone in-hive bees
+//   - Worker and drone eggs
+//   - Worker and drone larvae
+//   - Worker and drone pupae
+//   - Worker and drone in-hive bees
 //
 // Mortality is applied stochastically using a Poisson distribution to maintain
 // realistic death rates while avoiding deterministic population changes.

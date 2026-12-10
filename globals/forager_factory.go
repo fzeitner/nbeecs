@@ -1,17 +1,3 @@
-// ForagerFactory provides helper functions for creating forager squadron entities.
-//
-// This simplifies the creation of forager squadrons with proper component
-// initialization. Foragers are created as entities with multiple components including
-// activity state, patch knowledge, age tracking, and load management.
-//
-// Factory operations:
-// - Create squadrons with specified birth dates and characteristics
-// - Generate initial forager populations for simulation startup
-// - Support winter bee and normal forager variants
-// - Handle batch creation for efficiency
-//
-// Note: Foragers created through this factory will need ETOX components added
-// separately if pesticide exposure modeling is enabled.
 package globals
 
 import (
@@ -23,6 +9,20 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
+// ForagerFactory provides helper functions for creating forager squadron entities.
+//
+// This simplifies the creation of forager squadrons with proper component
+// initialization. Foragers are created as entities with multiple components including
+// activity state, patch knowledge, age tracking, and load management.
+//
+// Factory operations:
+//   - Create squadrons with specified birth dates and characteristics
+//   - Generate initial forager populations for simulation startup
+//   - Support winter bee and normal forager variants
+//   - Handle batch creation for efficiency
+//
+// Note: Foragers created through this factory will need ETOX components added
+// separately if pesticide exposure modeling is enabled.
 type ForagerFactory struct {
 	builder *ecs.Map5[comp.Activity, comp.KnownPatch, comp.Age, comp.Milage, comp.NectarLoad]
 }

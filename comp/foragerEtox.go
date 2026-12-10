@@ -16,8 +16,8 @@ type EtoxLoad struct {
 // dose-response mortality calculations.
 //
 // The component supports the BEEHAVE_ecotox dose-response framework with:
-// - Separate tracking of oral and contact exposure pathways
-// - Individual-level susceptibility through random survival coefficients
+//   - Separate tracking of oral and contact exposure pathways
+//   - Individual-level susceptibility through random survival coefficients
 type PPPExpo struct {
 	OralDose    float64 // Current daily oral dose of this squadron to PPP used in dose-respnse of BEEHAVE_ecotox [µg]
 	ContactDose float64 // Current daily contact dose of this squadron to PPP used in dose-respnse of BEEHAVE_ecotox [µg]

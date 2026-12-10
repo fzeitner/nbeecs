@@ -1,40 +1,3 @@
-// InitNbeecs initializes enhanced nursing and consumption systems for the Nbeecs simulation.
-//
-// This system sets up the brood care and resource consumption models
-// that distinguish the nbeecs implementation from the original BEEHAVE model.
-// These enhancements provide more realistic representation of colony physiology
-// and nutritional ecology.
-//
-// Enhanced Features:
-//   - Age-specific larval consumption patterns
-//   - Nurse bee labor allocation metrics
-//   - Protein factor dynamics for brood care
-//   - Winter bee characteristics for diapause
-//   - Extended nursing statistics tracking
-//
-// Consumption Modeling:
-//   - Worker larvae: 6-day consumption curve based on exponential growth
-//   - Drone larvae: 7-day consumption curve based on size relative to workers
-//   - Separate honey and pollen intake distributions
-//   - Daily intake percentages spread across larval development
-//
-// Scientific Basis:
-//   - Worker growth: Bishop (1961) exponential growth patterns
-//   - Worker jelly: Brouwers & Beetsma (1987) sugar/protein content measurement
-//   - Drone growth: relative to worker growth from Matsuka et al. (1973)
-//   - Total intake budgets: aligned with original BEEHAVE parametrization
-//
-// Distribution Curves:
-//   - Low intake in early days (<1% of total)
-//   - Peak consumption around middle of development
-//   - Reduced intake near pupation
-//   - Drones peak later than workers due to longer development
-//   - pollen intake peaks earlier than honey intake
-//
-// Initialization Components:
-//   - Daily consumption arrays for worker drone larvae (honey and pollen)
-//   - Nursing statistics and globals resource structures
-//   - Winter bee characteristics on forager entities
 package sys
 
 import (
@@ -46,8 +9,37 @@ import (
 	"github.com/mlange-42/ark/ecs"
 )
 
-// InitNbeecs initializes and adds the resources
-// necessary to run nbeecs.
+// InitNbeecs initializes the nbeecs resources (added by the model setup) at the start of a
+// simulation: the age-specific larval consumption curves, the initial [globals.NursingGlobals]
+// values and the winter bee flags of the initial forager squadrons.
+//
+// Together with the nursing systems, these consumption curves distinguish the nbeecs
+// implementation from the original BEEHAVE model.
+//
+// Consumption Modeling:
+//   - Worker larvae: 6-day consumption curve based on exponential growth
+//   - Drone larvae: 7-day consumption curve based on size relative to workers
+//   - Separate honey and pollen intake distributions
+//   - Daily intake percentages spread across larval development
+//
+// Scientific Basis:
+//   - Worker growth: Bishop (1961) exponential growth patterns
+//   - Worker jelly: Brouwers & Beetsma (1987) sugar/protein content measurement
+//   - Drone growth: relative to worker growth from Matsuka et al. (1973)
+//   - Total intake budgets: honey budgets as in BEEHAVE; larval pollen budgets are reduced,
+//     with the difference shifted to the priming of young adults (see [params.ConsumptionRework])
+//
+// Distribution Curves:
+//   - Low intake in the first days (honey: <1% per day; pollen: about 1-5% per day)
+//   - Peak consumption around middle of development
+//   - Reduced intake near pupation
+//   - Drones peak later than workers due to longer development
+//   - Pollen intake peaks earlier than honey intake
+//
+// Initialization Components:
+//   - Daily consumption arrays for worker and drone larvae (honey and pollen)
+//   - Initial nursing globals: SufficientNurses = true, NurseAgeMax = NurseAgeCeiling
+//   - Winter bee flags on forager entities (if [params.NursingRework].Winterbees is enabled)
 type InitNbeecs struct {
 	nGlobals       *globals.NursingGlobals
 	nurseCons      *params.ConsumptionRework

@@ -8,9 +8,9 @@ package globals
 // foraging behavior, brood care, and worker task allocation.
 //
 // Resource dynamics are driven by:
-// - Foraging collection from patch resources
-// - Colony consumption for maintenance and brood care
-// - Colony demographic structure and needs
+//   - Foraging collection from patch resources
+//   - Colony consumption for maintenance and brood care
+//   - Colony demographic structure and needs
 //
 // The thresholds (DecentHoney, IdealPollen) are dynamic and respond to colony
 // conditions, influencing foraging motivation and resource prioritization.

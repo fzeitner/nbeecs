@@ -13,6 +13,9 @@ import (
 // same columns are written for beecs-ecotox (model.DefaultEtox) and nbeecs
 // (model.DefaultNbeecsEtox). Used for the population/dose figures of the
 // pesticide scenarios.
+//
+// In nbeecs, ETOX_Mean_Dose_IHbee_mug only covers non-nurse in-hive workers; the doses of nurses
+// are tracked separately (MeanDoseNurses in [globals.PopulationStatsEtox]).
 type PopDoseEtox struct {
 	pop        *globals.PopulationStats
 	popEtox    *globals.PopulationStatsEtox

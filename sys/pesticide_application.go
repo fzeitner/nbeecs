@@ -1,3 +1,15 @@
+package sys
+
+import (
+	"math"
+
+	"github.com/fzeitner/nbeecs/comp"
+	"github.com/fzeitner/nbeecs/params"
+
+	"github.com/mlange-42/ark-tools/resource"
+	"github.com/mlange-42/ark/ecs"
+)
+
 // PPPApplication simulates plant protection product (PPP) exposure in foraging environments.
 // This system implements pesticide application and exposure dynamics for environmental
 // toxicology simulations. It models the temporal pattern of chemical residues in
@@ -20,7 +32,7 @@
 //  3. Process degradation for non-application days
 //  4. Clear exposure if end of exposure period reached
 //  5. Support one-day contact exposure configurations
-
+//
 // Degradation Dynamics:
 //   - First-order degradation using DT50 half-life parameters
 //   - Daily degradation factor: exp(-ln(2)/DT50)
@@ -37,20 +49,6 @@
 //
 // This implementation provides default BEEHAVE_ecotox functionality for single-pesticide
 // scenarios while enabling future expansion to multiple applications.
-package sys
-
-import (
-	"math"
-
-	"github.com/fzeitner/nbeecs/comp"
-	"github.com/fzeitner/nbeecs/params"
-
-	"github.com/mlange-42/ark-tools/resource"
-	"github.com/mlange-42/ark/ecs"
-)
-
-// PPPApplication calculates concentrations inside of nectar and pollen as well as contact exposure for any available patch.
-// submodel logic is basically identical to BEEHAVE_ecotox, but lacks the ability to simulate multiple applications of different PPP within one run.
 type PPPApplication struct {
 	time   *resource.Tick
 	filter *ecs.Filter2[comp.PatchPropertiesEtox, comp.ResourceEtox]

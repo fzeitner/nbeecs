@@ -55,7 +55,7 @@ func DefaultNbeecs(p params.Params, pn params.ParamsNbeecs, app *app.App) *app.A
 	return app
 }
 
-// WithSystems sets up a nbeecs model with the given systems instead of the default ones.
+// WithSystemsNbeecs sets up an nbeecs model with the given systems instead of the default ones.
 //
 // If the argument m is nil, a new model instance is created.
 // If it is non-nil, the model is reset and re-used, saving some time for initialization and memory allocation.
