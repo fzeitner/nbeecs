@@ -48,7 +48,7 @@ func (s *FixedTermination) Initialize(w *ecs.World) {
 }
 
 func (s *FixedTermination) Update(w *ecs.World) {
-
+	// introduced BEEHAVE-native extinction based on critical colony size
 	if s.termParams.WinterCritExtinction { // extinction at the end of year depending on colony size; exactly the same as in BEEHAVE now
 		if (s.time.Tick)%365 == 0 && (s.popStats.WorkersForagers+s.popStats.WorkersInHive) < s.termParams.CritColonySizeWinter {
 			s.KillColony(w)
@@ -57,8 +57,8 @@ func (s *FixedTermination) Update(w *ecs.World) {
 			}
 		}
 	}
-
-	if s.stores.Honey <= 0. && (s.time.Tick) > 0 {
+	// introduced colony death when honey stores are empty, logically equivalent to NetLogo
+	if s.stores.Honey <= 0. && s.step > 0 {
 		s.KillColony(w)
 		if s.termParams.OnExtinction {
 			s.termRes.Terminate = true

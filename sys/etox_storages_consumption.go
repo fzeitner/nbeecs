@@ -384,10 +384,10 @@ func (s *EtoxStorages) ShiftHoney(w *ecs.World) {
 	for _, val := range s.stores.EtoxHoneyEnergy {
 		sumEtoxStores += val
 	}
-	// adjusted this panic to 0.1% acceptable deviation from the honey store in each timestep; 0.1% deemed acceptable due to possibility of floating point errors on many occasions
+	// adjusted this panic to 0.1% acceptable deviation from the honey store in each timestep; 0.1% deemed acceptable due to possibility of floating point errors
 	if math.Round((sumEtoxStores))*1.001 < math.Round(s.beecsStores.Honey) ||
 		math.Round((sumEtoxStores))*0.999 > math.Round(s.beecsStores.Honey) {
-		panic("Fatal error in honey store dose calculations, model output will be wrong!") // should debug why this triggers sometimes on very long simulation runs through small differences once there is time
+		panic("Fatal error in honey store dose calculations, model output will be wrong!")
 	}
 }
 
