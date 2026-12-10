@@ -4,7 +4,6 @@ import (
 	"github.com/fzeitner/nbeecs/comp"
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
-	"math/rand/v2"
 
 	"github.com/mlange-42/ark/ecs"
 )
@@ -47,7 +46,6 @@ type InitNbeecs struct {
 	oldNurseParams *params.Nursing
 
 	foragerFilter *ecs.Filter1[comp.Activity]
-	source        rand.Source
 }
 
 func (s *InitNbeecs) Initialize(w *ecs.World) {

@@ -317,7 +317,7 @@ func (s *EtoxStorages) FeedOnHoneyStores(w *ecs.World, cons float64, number floa
 
 	// deflated the FeedOnHoneyStores function by introducing a slice for the honey stores and their PPP concentrations
 	// and simply iterating over this slice and breaking it in the process if consumption goal is reached.
-	for i, _ := range s.stores.EtoxHoneyEnergy {
+	for i := range s.stores.EtoxHoneyEnergy {
 		if cons < s.stores.EtoxHoneyEnergy[i] {
 			oralDose += cons * s.stores.EtoxHoneyConcentration[i] / number
 			s.stores.EtoxHoneyEnergy[i] -= cons

@@ -206,4 +206,4 @@ See [CITATION.cff](CITATION.cff).
 | Hardware / software requirements | Any OS supported by Go; Go ≥ 1.24; Python 3 with numpy, pandas, matplotlib, scipy |
 | Program size | ~2.5 MB source (without raw simulation output) |
 | License | GNU GPL v3 |
-| Availability | Source code: https://github.com/fzeitner/nbeecs_v0; archived version: https://doi.org/10.5281/zenodo.TODO |
+| Availability | Source code: https://github.com/fzeitner/nbeecs; archived version: https://doi.org/10.5281/zenodo.TODO |
