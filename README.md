@@ -4,7 +4,7 @@
 written in [Go](https://go.dev). It extends [beecs](https://github.com/mlange-42/beecs) 
 and [beecs-ecotox](https://github.com/fzeitner/beecs-ecotox); both are Go re-implementations of
 the [BEEHAVE](https://beehave-model.net) (Becher et al. 2014) model and the 
-[BEEHAVEecotox] (https://onlinelibrary.wiley.com/doi/full/10.1002/etc.5467) (Preuss et al. 2022).
+[BEEHAVEecotox](https://onlinelibrary.wiley.com/doi/full/10.1002/etc.5467) (Preuss et al. 2022).
 nbeecs adds a nurse-bee-centred representation of the colony: nurse bee recruitment, 
 nurse-mediated food and pesticide flows, and nurse-centred brood care. The explicit simulation 
 of the nurse bee subcaste also allows experimental simulations of sublethal effects 

@@ -1,0 +1,111 @@
+# This CITATION.cff file was generated for the nbeecs Zenodo archive.
+# Validate with: https://github.com/citation-file-format/cffconvert (cffconvert --validate)
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite both the software archive (this file)
+  and the accompanying article (see preferred-citation).
+title: "nbeecs: a nurse-bee-centred extension of the beecs honeybee colony model" 
+type: software
+authors:
+  - family-names: "Zeitner"
+    given-names: "Felix"
+    orcid: "https://orcid.org/0009-0002-3853-5898"  
+    affiliation: "Osnabrück University"
+version: 0.1.0  
+#date-released: "YYYY-MM-DD"  # TODO: uncomment and set to the GitHub release date
+#doi: "10.5281/zenodo.NNNNNNN"  # TODO: add the Zenodo concept DOI AFTER the first release
+license: GPL-3.0-only
+repository-code: "https://github.com/fzeitner/nbeecs" 
+keywords:
+  - honeybee
+  - Apis mellifera
+  - individual-based model
+  - agent-based model
+  - BEEHAVE
+  - beecs
+  - ecotoxicology
+  - nurse bees
+  - brood care
+  - Go
+# preferred-citation: commented out until the article is accepted. While present, GitHub's
+# "Cite this repository" shows this entry instead of the software. Uncomment and fill in then.
+#preferred-citation:
+#  type: article
+#  authors:
+#    - family-names: "Zeitner"
+#      given-names: "Felix"
+#    - family-names: "Frank"
+#      given-names: "Karin"
+#    - family-names: "Focks"
+#      given-names: "Andreas"
+#  title: "ToDo when accepted"
+#  journal: "ToDo when accepted"
+#  year: ToDo when accepted #2026/2027 
+#  #doi: "10.xxxx/xxxxx"  # TODO: article DOI once published
+references:
+  - type: software
+    title: "beecs: re-implementation of the BEEHAVE model in Go"
+    authors:
+      - family-names: "Lange"
+        given-names: "Martin"
+    repository-code: "https://github.com/mlange-42/beecs"
+    license: GPL-3.0-only  # upstream ships the GPL v3 text without an "or later" statement
+  - type: software
+    title: "beecs-ecotox: re-implementation of BEEHAVEecotox in Go"
+    authors:
+      - family-names: "Zeitner"
+        given-names: "Felix"
+    repository-code: "https://github.com/fzeitner/beecs-ecotox"
+  - type: article
+    title: "BEEHAVE: a systems model of honeybee colony dynamics and foraging to explore multifactorial causes of colony failure"
+    authors:
+      - family-names: "Becher"
+        given-names: "Matthias A."
+      - family-names: "Grimm"
+        given-names: "Volker"
+      - family-names: "Thorbek"
+        given-names: "Pernille"
+      - family-names: "Horn"
+        given-names: "Juliane"
+      - family-names: "Kennedy"
+        given-names: "Peter J."
+      - family-names: "Osborne"
+        given-names: "Juliet L."
+    journal: "Journal of Applied Ecology"
+    volume: 51
+    issue: 2
+    start: 470
+    end: 482
+    year: 2014
+    doi: "10.1111/1365-2664.12222"
+  - type: article
+    title: "The BEEHAVEecotox model—integrating a mechanistic effect module into the honeybee colony model"
+    authors:
+      - family-names: "Preuss"
+        given-names: "Thomas G."
+      - family-names: "Agatz"
+        given-names: "Annika"
+      - family-names: "Goussen"
+        given-names: "Benoit"
+      - family-names: "Roeben"
+        given-names: "Vanessa"
+      - family-names: "Rumkee"
+        given-names: "Jack"
+      - family-names: "Zakharova"
+        given-names: "Liubov"
+      - family-names: "Thorbek"
+        given-names: "Pernille"
+    journal: "Environmental Toxicology and Chemistry"
+    volume: 41
+    issue: 11
+    start: 2870
+    end: 2882
+    year: 2022
+    doi: "10.1002/etc.5467"
+  - type: software
+    title: "Ark: an archetype-based Entity Component System for Go"
+    authors:
+      - family-names: "Lange"
+        given-names: "Martin"
+    repository-code: "https://github.com/mlange-42/ark"
+    version: 0.8.0

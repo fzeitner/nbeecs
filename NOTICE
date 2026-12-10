@@ -17,14 +17,14 @@ nbeecs is a modified version of the following works. In accordance with Section 
 of the GNU GPL v3, this notice states that the code has been modified. The full
 modification history is available in the git history of the repository.
 
-Lineage:  beecs (commit 28958a0)  ->  beecs-ecotox (commit 7819440)  ->  nbeecs
+Lineage:  beecs (v0.6.0)  ->  beecs-ecotox (v0.6.0)  ->  nbeecs
 
 1. beecs - re-implementation of the BEEHAVE model in Go
    Copyright (C) Martin Lange
    https://github.com/mlange-42/beecs
    License: GNU General Public License v3 (same LICENSE text as in this repository)
-   Based on: commit 28958a04b21591a1afafdce2ffba38eb3d5fbd9e (2026-04-07; three commits
-   before release v0.6.0), as included in beecs-ecotox.
+   Based on: release v0.6.0, commit 76f7106adb0793e901b797d16588c4208688881c
+   (2026-10-20), as included in beecs-ecotox v0.6.0.
    Changes: see https://github.com/mlange-42/beecs/blob/main/CHANGELOG.md
    The package layout (comp, globals, model, obs, params, sys, util, ...), the base
    colony and foraging submodels, the examples in _examples/ and the validation
@@ -34,8 +34,9 @@ Lineage:  beecs (commit 28958a0)  ->  beecs-ecotox (commit 7819440)  ->  nbeecs
    Copyright (C) Felix Zeitner
    https://github.com/fzeitner/beecs-ecotox
    License: GNU General Public License v3
-   Based on: commit 7819440ba5807b6dddf676f13bb5ef6b488e751a (2026-04-09); nbeecs
-   continues the git history of beecs-ecotox from this commit.
+   Based on: release v0.6.0, commit c87d8de786f8b3f66d1918e22dfc71d32ad238a7
+   (2026-12-09); nbeecs continues the git history of beecs-ecotox and includes it up
+   to this release.
    Changes: see https://github.com/fzeitner/beecs-ecotox/blob/main/CHANGELOG.md
    The ecotoxicological submodels (*_etox / *Etox files) and the validation setup in
    _tests/defaultEtox/ originate from beecs-ecotox.
@@ -74,10 +75,9 @@ Third-party Go dependencies
 Not included in the source tree; downloaded by the Go toolchain (see go.mod / go.sum),
 or included under vendor/ if present. Each dependency ships its own license file.
 
-- github.com/mlange-42/ark v0.8.0          MIT or Apache-2.0 (dual)
-- github.com/mlange-42/ark-tools v0.3.0    MIT
+- github.com/mlange-42/ark v0.8.3          MIT or Apache-2.0 (dual)
+- github.com/mlange-42/ark-tools v0.3.1    MIT
 - gonum.org/v1/gonum v0.17.0               BSD-3-Clause
-- github.com/stretchr/testify v1.11.1      MIT   (tests only)
-- github.com/davecgh/go-spew v1.1.1        ISC   (indirect, tests only)
-- github.com/pmezard/go-difflib v1.0.0     BSD-3-Clause (indirect, tests only)
-- gopkg.in/yaml.v3 v3.0.1                  MIT and Apache-2.0 (indirect, tests only)
+- github.com/stretchr/testify v1.12.1      MIT   (tests only; bundles copies of go-spew (ISC)
+                                                  and go-difflib (BSD-3-Clause))
+- go.yaml.in/yaml/v3 v3.0.5                MIT and Apache-2.0 (indirect, tests only)
