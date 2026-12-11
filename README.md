@@ -12,10 +12,10 @@ from pesticide exposure on brood care.
 
 The model uses the [Ark](https://github.com/mlange-42/ark) Entity Component System.
 
-- **Authors:** Felix Zeitner
+- **Author and maintainer:** Felix Zeitner
 - **Article:** reference the article here once it is published (ToDo)
 - **Archived version (Zenodo):** include badge/link to Zenodo here (ToDo)
-- **Model description (ODD protocol):** include link to ODD protocol here (ToDo)
+- **Model description (ODD protocol):** include link to article SI (including ODD protocol) here (ToDo)
 
 ## Contents
 
@@ -27,7 +27,7 @@ The model uses the [Ark](https://github.com/mlange-42/ark) Entity Component Syst
 | `comp/`, `globals/` | Components and global state |
 | `obs/` | Observers that define the columns of the CSV output |
 | `data/foraging-period/` | Daily foraging periods for Berlin 2000–2006 and Rothamsted 2009 (embedded in the binary) |
-| `_tests/scenarios/<scenario>/main.go` | Simulation scenarios of the article |
+| `_tests/scenarios/<scenario>/main.go` | Simulation scenarios of the article (see [`_tests/scenarios/README.md`](_tests/scenarios/README.md)) |
 | `_tests/default/`, `_tests/defaultEtox/` | Validation of beecs / beecs-ecotox against BEEHAVE / BEEHAVE_ecotox (see [`_tests/README.md`](_tests/README.md)) |
 | `_tests/py/` | Python scripts for aggregation (`agg_beecs.py`) and plotting (`manuscript_plots.py`) |
 | `_tests/LarvalConsumptionFits/` | Jupyter notebook with the fits of larval consumption |
@@ -49,94 +49,19 @@ The Go dependencies (`go.mod`/`go.sum`) are downloaded automatically on the firs
 If a `vendor/` directory is present, they are taken from there instead and no internet
 access is needed.
 
-## Running the simulations
+## Reproducing the article figures
 
-Each scenario is a small Go program. **Run it from inside its folder**, because it
-writes its raw output to `./out/` relative to the working directory:
-
-```shell
-cd _tests/scenarios/Berlin_control
-go run .
-```
-
-Alternatively, you can navigate to the main.go files and debug/execute them using your preferred coding interface.
-
-Each run writes one CSV file (semicolon-separated, one row per simulated day) to
-`out/<name>-<run>.csv`, e.g. `out/beecs-0000.csv … out/beecs-0099.csv` and
-`out/nbeecs-0000.csv …`.
-You can freely adjust file names in the respective functions of the main.go files.
-
-| Scenario (`_tests/scenarios/…`) | Weather | Duration / exposure | Run sets (100 runs each) | Observer | Runtime* |
-|---|---|---|---|---|---|
-| `Berlin_control` | Berlin 2000 | 1 year, no pesticide | `beecs`, `nbeecs` | `NurseRatios` / `NbeecsNurseRatios` | ~7 s |
-| `Rothamsted_control` | Rothamsted 2009 | 1 year, no pesticide | `beecs`, `nbeecs` | `NurseRatios` / `NbeecsNurseRatios` | ~7 s |
-| `Berlin_dimethoate` | Berlin 2000 | 1 year, dimethoate from day 217 for 9 d | `beecs` (beecs-ecotox), `nbeecs` | `PopDoseEtox` | ~7 s |
-| `Rothamsted_fenoxycarb` | Rothamsted 2009 | 1 year, fenoxycarb from day 189 for 8 d | `beecs` (beecs-ecotox), `nbeecs` | `PopDoseEtox` | ~7 s |
-| `Rothamsted_multiyear` | Rothamsted 2009 | 10 years, generic PPP in nectar from year 3, day 182 for 30 d | `nbeecs`, `nbeecs_PFNexposed`, `nbeecs_MaxPollenRed` | `DebugEtox` | ~1–3 min |
-
-\*Measured on a 14-core Linux machine with Go 1.26; runs within a scenario are
-sequential. The raw output of all scenarios is about 120 MB, but most of this can be cleared
-regularly by deleting CSV files of single runs after aggregating these into CSV files with 
-percentile values from all runs.
-
-The validation scenarios `_tests/default` and `_tests/defaultEtox` work the same way.
-
-## Aggregation
-
-`_tests/py/agg_beecs.py` aggregates all runs of a set into quantiles
-(Q05, Q10, Q25, Q50, Q75, Q90, Q95 per day). It finds all files `out/<name>-<number>.csv`
-of a scenario and writes `<name>.csv` into the scenario folder, e.g.
-`_tests/scenarios/Berlin_control/nbeecs.csv`.
+The simulations of the article are in `_tests/scenarios/`, one Go program per scenario.
+All runs are seeded, so re-running them reproduces the results exactly. From the repository root:
 
 ```shell
-python _tests/py/agg_beecs.py                      # all scenarios
-python _tests/py/agg_beecs.py Berlin_dimethoate    # selected scenario(s)
-python _tests/py/agg_beecs.py --help
+cd _tests/scenarios/Berlin_control && go run . && cd ../../..   # simulate (repeat for each scenario)
+python _tests/py/agg_beecs.py                                    # aggregate runs into quantiles
+python _tests/py/manuscript_plots.py                             # create all figures (PDF)
 ```
 
-The Python scripts locate the scenario folders relative to their own location,
-so they can be run from any working directory.
-
-## Plotting
-
-`_tests/py/manuscript_plots.py` contains one function per figure and creates them
-from the aggregated files. Figures are written into the scenario folder they belong to.
-
-```shell
-python _tests/py/manuscript_plots.py                            # all figures, PDF
-python _tests/py/manuscript_plots.py popdose multiyear --format png
-python _tests/py/manuscript_plots.py --help
-```
-
-### Figures → scenarios → plot function
-
-| Figure in article | Name (CLI) | Scenario(s) | Aggregated input files | Plot function | Output file |
-|---|---|---|---|---|---|
-| Figure 2 | `popstructure` | `Berlin_control` | `beecs.csv`, `nbeecs.csv` | `plot_popstructure` | `Berlin_control/PopStructure.pdf` |
-| Figure 3 | `pop4panel` | `Berlin_control` | `beecs.csv`, `nbeecs.csv` | `plot_pop4panel` | `Berlin_control/ConsumptionSubplots.pdf` |
-| Figure 4 | `nurseratios` | `Berlin_control`, `Rothamsted_control` | `beecs.csv`, `nbeecs.csv` of both | `plot_NurseRatios` | `Berlin_control/NurseRatios.pdf` |
-| Figure 5; 6 | `popdose` | `Berlin_dimethoate`; `Rothamsted_fenoxycarb` | `beecs.csv`, `nbeecs.csv` | `plot_popstructure_ETOX` (8 panels) | `PopDose.pdf` in each scenario folder |
-| Figure 7 | `multiyear` | `Rothamsted_multiyear` | `nbeecs.csv`, `nbeecs_PFNexposed.csv`, `nbeecs_MaxPollenRed.csv` | `plot_multiyear` | `Rothamsted_multiyear/Multiyear.pdf` |
-| Verification against NetLogo (SI5) | – | `_tests/defaultEtox` | `beecs.csv`, `beehave.csv` (from `agg_netlogo.py`) | `_tests/py/plot_quantiles.py` | `_tests/defaultEtox/*.png` |
-
-## Random seeds and reproducibility
-
-All stochasticity draws from one random number generator per run, seeded by
-`params.RandomSeed.Seed`. A value `<= 0` (the default) means a random seed, so
-repeated runs differ.
-
-The article scenarios in `_tests/scenarios/` are seeded: run `i` (0-based) of every
-model variant uses `p.RandomSeed.Seed = i + 1`, i.e. seeds 1 to 100. Re-running a
-scenario therefore reproduces its raw output and the aggregated CSV files exactly,
-and with them the data shown in the figures. Within a scenario, run `i` of each 
-variant (e.g. beecs and nbeecs) starts from the same seed:
-
-```go
-for i := 0; i < nRuns; i++ {
-    p.RandomSeed.Seed = i + 1 // fixed seed per run for reproducibility
-    run(app, i, &p, name)
-}
-```
+See [`_tests/scenarios/README.md`](_tests/scenarios/README.md) for the scenarios, runtimes,
+output files, which figure is created from which scenario, and notes on random seeds.
 
 ## Lineage
 
@@ -144,8 +69,8 @@ nbeecs is the third layer of a stack of Go models; each layer adds to the previo
 
 | Layer | Adds | Based on (version used here) |
 |---|---|---|
-| [beecs](https://github.com/mlange-42/beecs) (Martin Lange) | Re-implementation of BEEHAVE's colony and foraging models (Becher et al. 2014) | commit [`28958a0`](https://github.com/mlange-42/beecs/commit/28958a04b21591a1afafdce2ffba38eb3d5fbd9e) (2026-04-07, three commits before v0.6.0) |
-| [beecs-ecotox](https://github.com/fzeitner/beecs-ecotox) (Felix Zeitner) | Ecotoxicological submodels of BEEHAVEecotox (Preuss et al. 2022): pesticide exposure at patches, uptake by foragers, in-hive fate in honey and pollen stores, oral and contact doses, dose-response mortality of larvae and adults | commit [`7819440`](https://github.com/fzeitner/beecs-ecotox/commit/7819440ba5807b6dddf676f13bb5ef6b488e751a) (2026-04-09) |
+| [beecs](https://github.com/mlange-42/beecs) (Martin Lange) | Re-implementation of BEEHAVE's colony and foraging models (Becher et al. 2014) | commit [`28958a0`](https://github.com/mlange-42/beecs/commit/28958a04b21591a1afafdce2ffba38eb3d5fbd9e) |
+| [beecs-ecotox](https://github.com/fzeitner/beecs-ecotox) (Felix Zeitner) | Ecotoxicological submodels of BEEHAVEecotox (Preuss et al. 2022): pesticide exposure at patches, uptake by foragers, in-hive fate in honey and pollen stores, oral and contact doses, dose-response mortality of larvae and adults | commit [`7819440`](https://github.com/fzeitner/beecs-ecotox/commit/7819440ba5807b6dddf676f13bb5ef6b488e751a) |
 | nbeecs (this repository) | Nurse-bee-centred colony model: nurse recruitment, brood care, nurse-mediated food and pesticide flows | – |
 
 beecs-ecotox also introduced optional deviations from the NetLogo implementation of
@@ -177,7 +102,7 @@ See [NOTICE](NOTICE) for origins, data sources and third-party licenses.
 ## Acknowledgements and references
 
 All the work to develop, parameterise and validate the original BEEHAVE model was done
-by Matthias Becher and co-workers. The ecotoxicological submodels of BEEHAVE_ecotox were
+by Matthias Becher and co-workers. The ecotoxicological submodels of BEEHAVEecotox were
 developed by Thomas G. Preuss and co-workers. beecs was developed by Martin Lange.
 
 - Becher, M.A., Grimm, V., Thorbek, P., Horn, J., Kennedy, P.J., Osborne, J.L. (2014).
@@ -193,22 +118,6 @@ developed by Thomas G. Preuss and co-workers. beecs was developed by Martin Lang
 
 ## How to cite
 
-If you use nbeecs, please cite the article and the archived software version.
-See [CITATION.cff](CITATION.cff).
-
-- Article: tbd
-- Software: tbd TODO (2026). nbeecs (v0.1.0). Zenodo. https://doi.org/10.5281/zenodo.TODO
-
-## Software availability
-
-| | |
-|---|---|
-| Name of software | nbeecs |
-| Developers | TODO(author) |
-| Contact | TODO(author) |
-| Year first available | 2026 |
-| Programming language | Go (model), Python (aggregation and plotting) |
-| Hardware / software requirements | Any OS supported by Go; Go ≥ 1.24; Python 3 with numpy, pandas, matplotlib, scipy |
-| Program size | ~2.5 MB source (without raw simulation output) |
-| License | GNU GPL v3 |
-| Availability | Source code: https://github.com/fzeitner/nbeecs; archived version: https://doi.org/10.5281/zenodo.TODO |
+If you use nbeecs, please cite the accompanying article and the archived software version
+on Zenodo. The citation metadata, including the Zenodo DOI, are in [CITATION.cff](CITATION.cff);
+GitHub shows them under "Cite this repository" in the sidebar.

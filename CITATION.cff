@@ -1,19 +1,39 @@
 # This CITATION.cff file was generated for the nbeecs Zenodo archive.
 # Validate with: https://github.com/citation-file-format/cffconvert (cffconvert --validate)
 cff-version: 1.2.0
-message: >-
-  If you use this software, please cite both the software archive (this file)
-  and the accompanying article (see preferred-citation).
+# TODO: once the article is accepted and preferred-citation is filled in, replace the message with:
+#message: >-
+#  If you use this software, please cite both the software archive (this file)
+#  and the accompanying article (see preferred-citation).
+message: "If you use this software, please cite it using the metadata from this file."
 title: "nbeecs: a nurse-bee-centred extension of the beecs honeybee colony model" 
 type: software
+abstract: >-
+  nbeecs is an individual-based model of honeybee (Apis mellifera) colony
+  dynamics, written in Go and based on the BEEHAVE model family.
+  It extends beecs and beecs-ecotox, Go re-implementations of the BEEHAVE 
+  and BEEHAVEecotox models, with a nurse-bee-centred representation of the 
+  colony: nurse bee recruitment, nurse-mediated food and pesticide flows,
+  and nurse-centred brood care. The model can be used with or without the 
+  ecotoxicological submodels that were introduced in beecs-ecotox. Nurse 
+  bees are recruited once per day and must feed all larvae, which leads 
+  to an emergent workload based on the demography of the colony. This 
+  relative workload regulates brood care and thus colony growth.
 authors:
   - family-names: "Zeitner"
     given-names: "Felix"
     orcid: "https://orcid.org/0009-0002-3853-5898"  
     affiliation: "Osnabrück University"
 version: 0.1.0  
-#date-released: "YYYY-MM-DD"  # TODO: uncomment and set to the GitHub release date
-#doi: "10.5281/zenodo.NNNNNNN"  # TODO: add the Zenodo concept DOI AFTER the first release
+date-released: "2026-12-14"  
+#doi: "10.5281/zenodo.NNNNNNN"  # TODO: add the Zenodo concept DOI AFTER the first release (all versions)
+#identifiers:  # TODO: uncomment after the first release and fill in both DOIs
+#  - type: doi
+#    value: "10.5281/zenodo.NNNNNNN"
+#    description: "Zenodo concept DOI (all versions of nbeecs)"
+#  - type: doi
+#    value: "10.5281/zenodo.MMMMMMM"
+#    description: "Zenodo version DOI of nbeecs v0.1.0"
 license: GPL-3.0-only
 repository-code: "https://github.com/fzeitner/nbeecs" 
 keywords:

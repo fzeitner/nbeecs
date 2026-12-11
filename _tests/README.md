@@ -2,7 +2,7 @@
 
 | Folder | Content |
 |---|---|
-| `scenarios/<scenario>/` | Simulation scenarios of the nbeecs article (see the main [README](../README.md#running-the-simulations)) |
+| `scenarios/<scenario>/` | Simulation scenarios of the nbeecs article (see [`scenarios/README.md`](scenarios/README.md)) |
 | `default/`, `defaultEtox/` | Validation of beecs / beecs-ecotox against BEEHAVE / BEEHAVEecotox (below) |
 | `py/` | `agg_beecs.py` (aggregation of runs into quantiles), `manuscript_plots.py` (article figures), `agg_netlogo.py` and `plot_quantiles.py` (verification of the computer model against the NetLogo version) |
 | `LarvalConsumptionFits/` | Jupyter notebook with the larval consumption fits (needs `scipy`, see `requirements.txt`) |
@@ -16,7 +16,7 @@ Workflow:
 3. Plot: `python _tests/py/manuscript_plots.py [figure ...] [--format pdf|png|svg]` (default: all figures).
    The Python scripts can be run from any working directory.
 
-See the main [README](../README.md) for the figure → scenario → plot function table and notes on random seeds.
+See [`scenarios/README.md`](scenarios/README.md) for the scenario details, the figure → scenario → plot function table and notes on random seeds.
 
 # Validation against BEEHAVE
 

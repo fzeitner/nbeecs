@@ -6,7 +6,7 @@
 //
 // Run from inside this folder with `go run .`; raw output is written to ./out/.
 // Aggregate with `python _tests/py/agg_beecs.py Berlin_dimethoate` and plot with
-// `python _tests/py/manuscript_plots.py` (see the README in the repository root).
+// `python _tests/py/manuscript_plots.py` (see _tests/scenarios/README.md).
 package main
 
 import (

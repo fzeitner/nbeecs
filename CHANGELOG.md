@@ -12,12 +12,12 @@ Changes in these projects are documented in their own changelogs
 [beecs-ecotox](https://github.com/fzeitner/beecs-ecotox/blob/main/CHANGELOG.md)).
 This file only lists changes made in nbeecs.
 
-## [0.1.0] - TODO: release date
+## [0.1.0] - 2026-12-14
 
 Based on beecs-ecotox [v0.6.0](https://github.com/fzeitner/beecs-ecotox/releases/tag/v0.6.0).
 All entries below are relative to that release.
 
-Version archived on Zenodo for the article in *Journal name* (TODO(author): reference / DOI).
+Version archived on Zenodo for submission of the research article.
 
 ### Breaking changes
 
