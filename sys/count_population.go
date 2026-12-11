@@ -4,6 +4,7 @@ import (
 	"github.com/fzeitner/nbeecs/comp"
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark/ecs"
 )
 
@@ -41,6 +42,16 @@ func (s *CountPopulation) Update(w *ecs.World) {
 
 func (s *CountPopulation) Finalize(w *ecs.World) {}
 
+// count performs the actual population counting, summarizing the colony
+// population by developmental stage and calculating totals:
+//
+//   - Eggs, larvae, pupae are counted from cohort arrays
+//   - In-hive bees are counted from cohort arrays
+//   - Foragers are counted via entity query (multiplied by squadron size)
+//   - Totals are calculated for brood, adults, and entire population
+//
+// These counts are used throughout the simulation for behavioral decisions,
+// resource allocation, and statistical analysis.
 func (s *CountPopulation) count(w *ecs.World) {
 	s.stats.Reset()
 
@@ -65,6 +76,8 @@ func (s *CountPopulation) count(w *ecs.World) {
 	s.stats.TotalPopulation = s.stats.TotalBrood + s.stats.TotalAdults
 }
 
+// countCohort sums all values in a cohort array to get the total population
+// for that developmental stage and caste.
 func countCohort(coh []int) int {
 	sum := 0
 	for _, cnt := range coh {

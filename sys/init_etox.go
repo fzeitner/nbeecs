@@ -6,12 +6,38 @@ import (
 	"github.com/fzeitner/nbeecs/comp"
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 )
 
-// InitEtox initializes and adds the resources
-// necessary to simulate beecs_ecotox.
+// InitEtox initializes environmental toxicology systems for pesticide effect simulations.
+//
+// This system sets up the comprehensive ecotoxicological framework that enables
+// study of pesticide impacts on colony health through multiple exposure pathways.
+//
+// Exposure Tracking:
+//   - Larval dose tracking by age cohort (workers and drones)
+//   - In-hive bee dose tracking by age cohort
+//   - Storage contamination tracking over time
+//   - PPP fate tracking for simulation statistics and mass balance
+//
+// Entity Component Addition:
+//   - Forager exposure components (oral and contact dosing)
+//   - Forager etox load components (cumulative body burden)
+//   - Patch pesticide property components (concentration tracking)
+//   - Patch resource etox components (residue management)
+//
+// Cohort-Specific Tracking:
+//   - Worker larvae: dose tracking by larval development day
+//   - Drone larvae: dose tracking by larval development day
+//   - In-hive workers: dose tracking by adult age bracket
+//   - In-hive drones: dose tracking by adult age bracket
+//
+// Random Value Generation:
+//   - Individual random thresholds for variation in pesticide susceptibility
+//   - Supports stochastic mortality modeling in effect systems
+//   - Enables individual variation in dose-response relationships
 type InitEtox struct {
 	larvaeEtox globals.LarvaeEtox
 	inHiveEtox globals.InHiveEtox
@@ -50,10 +76,7 @@ func (s *InitEtox) Initialize(w *ecs.World) {
 	// initialize ETOX storage globals
 	init := ecs.GetResource[params.InitialStores](w)
 	energyParams := ecs.GetResource[params.EnergyContent](w)
-	storagesEtox := globals.StoragesEtox{
-		EtoxHoneyEnergy:        make([]float64, 6),
-		EtoxHoneyConcentration: make([]float64, 6),
-	}
+	storagesEtox := globals.StoragesEtox{}
 	storagesEtox.EtoxHoneyEnergy[5] = init.Honey * 1000.0 * energyParams.Honey
 	ecs.AddResource(w, &storagesEtox)
 

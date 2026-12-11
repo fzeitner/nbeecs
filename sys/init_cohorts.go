@@ -3,11 +3,30 @@ package sys
 import (
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark/ecs"
 )
 
 // InitCohorts initializes and adds the resources
 // [globals.Eggs], [globals.Larvae], [globals.Pupae] and [globals.InHive].
+//
+// This system sets up the core population tracking structures that manage bee
+// populations through their developmental stages. Each resource is initialized
+// with appropriately sized arrays based on development time parameters.
+//
+// Resource Initialization:
+//   - [globals.Eggs]: Arrays sized for egg development periods (separate for workers and drones)
+//   - [globals.Larvae]: Arrays sized for larval development periods (separate for workers and drones)
+//   - [globals.Pupae]: Arrays sized for pupal development periods (separate for workers and drones)
+//   - [globals.InHive]: Array sized for in-hive worker age distribution and drone maximum lifespan
+//   - [globals.NewCohorts]: Temporary storage for bees transitioning between stages
+//
+// The arrays track population counts by age cohort within each developmental stage,
+// enabling age-dependent mortality, transition, and behavioral modeling.
+//
+// The [globals.NewCohorts] resource serves as temporary storage for bees transitioning
+// between developmental stages, enabling proper decoupling of cohort transitions from
+// counting operations.
 type InitCohorts struct {
 	eggs       globals.Eggs
 	larvae     globals.Larvae

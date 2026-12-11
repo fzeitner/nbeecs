@@ -10,7 +10,20 @@ import (
 )
 
 // FixedTermination terminates the simulation after the number of ticks
-// given in [params.Termination.MaxTicks].
+// given in [params.Termination.MaxTicks], and handles colony death.
+//
+// The colony dies (all adult bees are removed) when:
+//   - the honey stores are empty (from the second step on), as in BEEHAVE
+//   - [params.Termination.WinterCritExtinction] is enabled and the number of adult workers
+//     is below [params.Termination.CritColonySizeWinter] at the turn of a year (every 365 ticks)
+//
+// The simulation terminates when:
+//  1. the maximum number of simulation steps ([params.Termination.MaxTicks]) is reached
+//  2. [params.Termination.OnExtinction] is enabled and the colony dies or the total
+//     population reaches zero
+//
+// Termination is handled by setting the termination flag in the resource,
+// which the simulation framework checks to stop execution.
 type FixedTermination struct {
 	termRes    *resource.Termination
 	termParams *params.Termination
@@ -24,6 +37,8 @@ type FixedTermination struct {
 	stores         *globals.Stores
 }
 
+// Initialize sets up the termination system by accessing termination parameters,
+// population statistics, and termination flag resources. Initializes the step counter.
 func (s *FixedTermination) Initialize(w *ecs.World) {
 	s.termRes = ecs.GetResource[resource.Termination](w)
 	s.termParams = ecs.GetResource[params.Termination](w)
@@ -56,7 +71,8 @@ func (s *FixedTermination) Update(w *ecs.World) {
 
 	if s.termParams.OnExtinction && s.popStats.TotalPopulation == 0 {
 		s.termRes.Terminate = true
-	} else if s.termParams.MaxTicks > 0 && s.step+1 >= int64(s.termParams.MaxTicks) {
+	}
+	if s.termParams.MaxTicks > 0 && s.step+1 >= int64(s.termParams.MaxTicks) {
 		s.termRes.Terminate = true
 	}
 	s.step++

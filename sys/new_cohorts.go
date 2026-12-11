@@ -2,15 +2,29 @@ package sys
 
 import (
 	"github.com/fzeitner/nbeecs/globals"
+
 	"github.com/mlange-42/ark/ecs"
 )
 
-// Here new IHbees and drone cohorts get initialized each tick.
-// The process had to be decoupled this from the other systems to get closer to original BEEHAVE,
-// because the devs decided to have Broodcare happen after ageing of cohorts and thus calculating new Ihbees/Drones,
-// but before actually initializing them as new cohorts and having them counted to the total (for broodcare or other processes).
-// Overall somewhat of a small difference, but it is noticable in quantitative model behaviour, especially for brood.
-
+// NewCohorts initializes new in-hive bee and drone cohorts each simulation tick.
+//
+// This system implements a timing sequence that replicates the behavior
+// of the original BEEHAVE model. The process is decoupled from other systems to
+// maintain consistency of the base model, particularly for brood care dynamics.
+//
+// Timing Sequence:
+//  1. Age cohorts advance (older bees move to subsequent age brackets)
+//  2. New IHbees and drones are calculated (transition from pupae to adult)
+//  3. Broodcare systems execute (using aged cohorts but not yet counting new adults)
+//  4. New cohorts are initialized in this system (making them available for counting)
+//
+// This decoupling ensures that brood care decisions are based on the colony state
+// before new adults are counted, avoiding double-counting and maintaining behavioral
+// fidelity with the reference implementation.
+//
+// The timing difference affects quantitative model results to a small, but noticable degree;
+// especially for brood population dynamics, as brood care decisions would be made with
+// different population counts if new adults were counted earlier.
 type NewCohorts struct {
 	inHive     *globals.InHive
 	newCohorts *globals.NewCohorts

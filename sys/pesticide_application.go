@@ -1,18 +1,54 @@
 package sys
 
-// TODO: PPP input from read_in_file
-// TExposure_at_patch_ETOX <- netlogo proc
 import (
 	"math"
 
 	"github.com/fzeitner/nbeecs/comp"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 )
 
-// PPPApplication calculates concentrations inside of nectar and pollen as well as contact exposure for any available patch.
-// submodel logic is basically identical to BEEHAVE_ecotox, but lacks the ability to simulate multiple applications of different PPP within one run.
+// PPPApplication simulates plant protection product (PPP) exposure in foraging environments.
+// This system implements pesticide application and exposure dynamics for environmental
+// toxicology simulations. It models the temporal pattern of chemical residues in
+// nectar, pollen, and contact surfaces following field application events.
+//
+// Exposure Components:
+//   - Oral Exposure: PPP residues consumed in nectar and pollen
+//   - Contact Exposure: Direct pesticide contact during foraging
+//   - Environmental Persistence: Chemical degradation over time
+//
+// Application Process:
+//   - Single application event on specified day of year
+//   - Application occurs during exposure phase (after spinup period)
+//   - Concentrations added to existing residues (cumulative exposure)
+//   - Limited to single pesticide type per simulation run
+//
+// Application Logic:
+//  1. Check if pesticide simulation is active and within exposure phase
+//  2. Apply pesticide concentrations on application day if conditions met
+//  3. Process degradation for non-application days
+//  4. Clear exposure if end of exposure period reached
+//  5. Support one-day contact exposure configurations
+//
+// Degradation Dynamics:
+//   - First-order degradation using DT50 half-life parameters
+//   - Daily degradation factor: exp(-ln(2)/DT50)
+//
+// Patch Type Support:
+//   - Constant patches: Simple fixed concentration application
+//   - Seasonal patches: Application with seasonal resource dynamics
+//   - Scripted patches: Application with custom resource patterns
+//
+// Unit Conversions:
+//   - Nectar: adjusts for energy content and concentration factors
+//   - Pollen: converts µg/kg to µg/g
+//   - Contact: uses RUD (Residue per Unit Dose) and application rate
+//
+// This implementation provides default BEEHAVE_ecotox functionality for single-pesticide
+// scenarios while enabling future expansion to multiple applications.
 type PPPApplication struct {
 	time   *resource.Tick
 	filter *ecs.Filter2[comp.PatchPropertiesEtox, comp.ResourceEtox]

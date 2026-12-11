@@ -1,2 +1,2 @@
-// Package enum provides enumerations for beecs.
+// Package enum provides enumerations.
 package enum

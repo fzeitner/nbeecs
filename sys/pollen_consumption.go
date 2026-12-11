@@ -6,11 +6,21 @@ import (
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
 	"github.com/fzeitner/nbeecs/util"
+
 	"github.com/mlange-42/ark/ecs"
 )
 
-// PollenConsumption calculates the daily pollen consumption
-// and removes it from the pollen store in [globals.Stores].
+// PollenConsumption manages the colony's protein needs and pollen consumption.
+// This system is critical for brood rearing and adult bee nutrition.
+//
+// The system handles four key functions:
+//  1. Calculates daily pollen requirements for adults and larvae
+//  2. Deducts consumed pollen from stores
+//  3. Updates the ideal pollen store level based on consumption
+//  4. Manages the factor (ProteinFactorNurses, PFN) that affects brood quality and mortality
+//
+// This system only operates during default BEEHAVE or BEEHAVE_ecotox model runs and is not used in
+// the nurse bee centred (nbeecs) model version.
 type PollenConsumption struct {
 	needs       *params.PollenNeeds
 	storeParams *params.Stores
@@ -59,4 +69,5 @@ func (s *PollenConsumption) Update(w *ecs.World) {
 	s.stores.ProteinFactorNurses = util.Clamp(s.stores.ProteinFactorNurses, 0.0, 1.0)
 }
 
+// Finalize is called when the system is no longer needed.
 func (s *PollenConsumption) Finalize(w *ecs.World) {}

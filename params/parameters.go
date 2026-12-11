@@ -153,6 +153,8 @@ type Nursing struct {
 	MaxBroodCells              int     // Maximum number of brood cells in the hive.
 	DroneEggLayingSeasonStart  int     // Fist day of year of the drone egg laying season.
 	DroneEggLayingSeasonEnd    int     // Last day of year of the drone egg laying season.
+
+	Winterbees bool // switch to turn on winterbee mechanism at the start of the simulation. Necessary for Nbeecs.
 }
 
 // Stores parameters.

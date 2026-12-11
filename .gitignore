@@ -3,7 +3,21 @@
 *.csv
 *.png
 *.svg
+*.pdf
 /out/
-!_tests/defaultEtox/*.png
-!_tests/defaultEtox/*.csv
+
+# Simulation raw output (written by each scenario's main.go into ./out/)
+out/
+Out/
+
+# Python / Jupyter / VScode
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
 .vscode/
+
+# Keep the aggregated scenario results (beecs.csv, nbeecs*.csv) in the repository;
+# the raw per-run files in out/ stay ignored.
+!_tests/scenarios/*/*.csv

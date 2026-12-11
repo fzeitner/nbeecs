@@ -5,6 +5,7 @@ import (
 
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
@@ -17,7 +18,6 @@ func TestFixedTermination(t *testing.T) {
 	ecs.AddResource(world, &resource.Tick{})
 	ecs.AddResource(world, &globals.Stores{Honey: 1000})
 	ecs.AddResource(world, &globals.InHive{})
-
 	ecs.AddResource(world, &globals.PopulationStats{TotalPopulation: 100})
 
 	termRes := resource.Termination{}
@@ -40,12 +40,12 @@ func TestExtinctionTermination(t *testing.T) {
 	world := ecs.NewWorld()
 
 	ecs.AddResource(world, &params.Termination{OnExtinction: true})
+	ecs.AddResource(world, &resource.Tick{})
+	ecs.AddResource(world, &globals.Stores{Honey: 1000})
+	ecs.AddResource(world, &globals.InHive{})
 
 	pop := globals.PopulationStats{TotalPopulation: 100}
 	ecs.AddResource(world, &pop)
-
-	stores := globals.Stores{Honey: 100.}
-	ecs.AddResource(world, &stores)
 
 	termRes := resource.Termination{}
 	ecs.AddResource(world, &termRes)

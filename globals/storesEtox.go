@@ -1,16 +1,25 @@
 package globals
 
-// globals necessary for the _ecotox additions of water foraging, ecotoxicological variables and honey storage compartimentation
-// none of this is used with the default ecotox settings and should not, because of a lack of testing atm
-
-// StoragesEtox tracks the current concentration of PPP inside of the compartimentarized honey stores added in BEEHAVE_ecotox.
-// It also traks some PPP-related ovserving variables as well as the energy necessary for thermoregulation.
+// StoragesEtox manages compartmentalized pesticide storage and exposure tracking.
+//
+// This structure implements the BEEHAVE_ecotox honey storage model with
+// temporal compartmentalization. Honey is divided into 6 age classes representing
+// nectar at different stages of processing and storage, from fresh nectar to capped honey.
+// This enables realistic modeling of pesticide concentration changes over time.
+//
+// Honey Storage Model:
+//   - Index 0: Today's uncapped fresh nectar
+//   - Index 1-4: Processing and uncapped honey (2-5 days old)
+//   - Index 5: Capped honey (oldest, long-term storage)
+//
+// This resource also tracks exposure metrics for debugging and monitoring, including
+// thermoregulation energy allocation and pre-concentration measurements.
 type StoragesEtox struct {
 	PPPInHivePollenConc float64 // Concentration of PPP currently in stored pollen [mug/g].
 	EtoxEnergyThermo    float64 // Energy needed for Thermoregulation of hive/brood made global for Etox_consumption purposes.
 
-	EtoxHoneyEnergy        []float64 // Energy in the honey cells [kJ]. Slice from todays uncapped honey cells [0] to capped honey cells [5].
-	EtoxHoneyConcentration []float64 // Average concentration of pesticide in the honey cells [µg/kJ]. Slice from todays uncapped honey cells [0] to capped honey cells [5].
+	EtoxHoneyEnergy        [6]float64 // Energy in the honey cells [kJ]. Slice from todays uncapped honey cells [0] to capped honey cells [5].
+	EtoxHoneyConcentration [6]float64 // Average concentration of pesticide in the honey cells [µg/kJ]. Slice from todays uncapped honey cells [0] to capped honey cells [5].
 
 	Pollenconcbeforeeating float64 // added for bugfixing
 	Nectarconcbeforeeating float64 // added for bugfixing
@@ -27,8 +36,21 @@ type StoragesEtox struct {
 	HoneyShortfall float64
 }
 
-// PPPFate tracks the total amount of PPP that flows into the respective PPP-sinks and was used to create
-// PPP mass balances (see examples/beecs_ecotox)
+// PPPFate tracks pesticide mass flow through the colony food web.
+//
+// This structure implements pesticide mass balance tracking, monitoring
+// how plant protection products move through the colony from external sources to internal
+// distribution and elimination pathways. Used for creating mass balance calculations
+// and validating model consistency.
+//
+// The fates tracked include:
+//   - External sources: Foraging from contaminated patches
+//   - Storage pathways: Accumulation in honey and pollen stores
+//   - Consumption pathways: Oral intake by different colony members
+//   - Loss pathways: Forager mortality during collection flights
+//
+// This tracking enables detailed analysis of pesticide exposure dynamics and validation
+// of environmental fate assessments.
 type PPPFate struct {
 	TotalPPPforaged      float64 // Total amount of PPP foraged by all foragers; used to create a mass balance
 	PPPhoneyStores       float64 // Total amount of PPP that ends up in honey stores after being foraged

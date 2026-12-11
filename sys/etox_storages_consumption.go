@@ -1,11 +1,5 @@
 package sys
 
-// regulates the compartimentalized storages of the _ecotox addition
-// and classic BEEHAVE_ecotox calculation of exposure
-// updates concentrations of PPP in nectar
-// corresponding process in NetLogo: TupdateInternalExposureNectar_ETOX
-// all cohorts work with a mean dose per cohort that gets calculated based on number of individuals in that cohort and their consumption rates
-
 import (
 	"math"
 	"math/rand/v2"
@@ -13,10 +7,38 @@ import (
 	"github.com/fzeitner/nbeecs/comp"
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 )
 
+// EtoxStorages manages compartmentalized pesticide storage and exposure calculation for colony members.
+// Corresponding NetLogo process: TupdateInternalExposureNectar_ETOX
+//
+// This system implements classic BEEHAVE_ecotox exposure modeling with:
+//   - Age-structured honey storage with temporal compartmentalization (6 age classes)
+//   - Cohort-based dose calculation for in-hive bees, larvae, and drones
+//   - Individual-level dose tracking for foragers
+//   - Nurse bee exposure and filtering effects
+//   - PPP fate tracking through the colony food chain
+//
+// Honey Storage Model:
+// The system implements honey metabolism where nectar concentration changes as honey
+// ages and is redistributed throughout the colony. Honey is managed in 6 age classes (0-5 days),
+// with fresh nectar each day and progressive redistribution to capped stores.
+//
+// Exposure Calculation:
+//   - Foragers: Individual oral doses from pollen consumption and honey feeding
+//   - In-hive bees: Mean cohort doses with optional nurse bee filtering
+//   - Larvae: Cohort-based doses with nurse bee pre-processing factors
+//   - Drones: Cohort-based doses similar to in-hive adults
+//
+// Supported Features:
+//   - Honey degradation following first-order kinetics (DT50)
+//   - rudimentary nurse bee exposure calculation (Nursebeefix)
+//   - Thermoregulation energy allocation
+//   - Supply/demand verification with error checking
+//   - Randomized cohort processing order
 type EtoxStorages struct {
 	needs          *params.HoneyNeeds
 	needsPollen    *params.PollenNeeds
@@ -99,9 +121,9 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 	}
 
 	// get values for some observing/debugging variables
-	s.stores.Pollenconcbeforeeating = s.stores.PPPInHivePollenConc // used in debugging and as a helpful metric
+	s.stores.Pollenconcbeforeeating = s.stores.PPPInHivePollenConc // used in debugging and as an observing metric
 
-	s.stores.Nectarconcbeforeeating = 0 // used in debugging and as a helpful metric
+	s.stores.Nectarconcbeforeeating = 0 // used in debugging and as an observing metric
 	for i := range s.stores.EtoxHoneyEnergy {
 		if s.stores.EtoxHoneyEnergy[i] > 0 {
 			s.stores.Nectarconcbeforeeating = s.stores.EtoxHoneyConcentration[i]
@@ -115,7 +137,6 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 		s.foragerShuffle = append(s.foragerShuffle, forquery.Entity())
 	}
 	s.rng.Shuffle(len(s.foragerShuffle), func(i, j int) { s.foragerShuffle[i], s.foragerShuffle[j] = s.foragerShuffle[j], s.foragerShuffle[i] })
-	forcount := len(s.foragerShuffle) * 100
 
 	for _, e := range s.foragerShuffle {
 		ppp := s.foragerExpoMapper.Get(e)
@@ -142,11 +163,6 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 	s.etoxStats.CumDoseIHBees, c, h, p, num = s.CalcDosePerCohort(w, s.inHive.Workers, s.inHiveEtox.WorkerCohortDose, s.stores.EtoxEnergyThermo, workerbaselineneed, s.needsPollen.Worker, float64(1), float64(1))
 	s.stores.EtoxEnergyThermo = 0.
 	currentIHbees := num
-	if s.pop.WorkersInHive > 0 && s.etoxStats.CumDoseIHBees > 0. {
-		s.etoxStats.MeanDoseIHBees = s.etoxStats.CumDoseIHBees / float64(currentIHbees)
-	} else {
-		s.etoxStats.MeanDoseIHBees = 0.
-	}
 	s.etoxStats.NumberIHbeeCohorts = c
 
 	consumed_honey += h
@@ -182,10 +198,13 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 	if s.pop.WorkersInHive > 0 {
 		s.etoxStats.CumDoseNurses = s.etoxStats.CumDoseIHBees + s.etoxStats.PPPNursebees
 		s.etoxStats.MeanDoseNurses = s.etoxStats.CumDoseNurses / float64(currentIHbees)
+		s.etoxStats.MeanDoseIHBees = s.etoxStats.CumDoseNurses / float64(currentIHbees)
 	} else {
 		s.etoxStats.CumDoseNurses = 0.
 		s.etoxStats.MeanDoseNurses = 0.
+		s.etoxStats.MeanDoseIHBees = 0.
 	}
+
 	s.pppFate.PPPNurses += s.etoxStats.PPPNursebees // this is the intake from Nursebeefactors of the old model version
 	if s.etox.Nursebeefix && s.pop.WorkersInHive != 0 {
 		s.addNurseExptoIHbees(w, s.etoxStats.PPPNursebees, float64(currentIHbees), s.inHive.Workers, s.inHiveEtox.WorkerCohortDose)
@@ -193,7 +212,7 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 
 	// inhive drones, all cohorts work with a mean dose per cohort that gets calculated based on number of individuals in that cohort and their consumption rates
 	s.etoxStats.CumDoseDrones, _, h, p, num = s.CalcDosePerCohort(w, s.inHive.Drones, s.inHiveEtox.DroneCohortDose, s.stores.EtoxEnergyThermo, s.needs.Drone, s.needsPollen.Drone, float64(1), float64(1))
-	if s.pop.DroneLarvae > 0 {
+	if num > 0 { // guard on the adult drone count used as divisor
 		s.etoxStats.MeanDoseDrones = s.etoxStats.CumDoseDrones / float64(num)
 	} else {
 		s.etoxStats.MeanDoseDrones = 0.
@@ -207,8 +226,6 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 		s.DegradeHoney(w)
 	}
 
-	// leftovers from debugging
-	_ = s.pop.DroneLarvae + s.pop.DronesInHive + s.pop.WorkerLarvae + s.pop.WorkersForagers + s.pop.WorkersInHive + forcount
 	// checkpoint for bugfixing honey consumption in etox
 	if math.Round(consumed_honey-(s.cons.HoneyDaily*0.001*s.energyParams.Honey)) != 0 || math.Round(consumed_pollen/1000.0-s.cons.PollenDaily) != 0 {
 		panic("Fatal error in honey store dose calculations, model output will be wrong!")
@@ -221,6 +238,17 @@ func (s *EtoxStorages) Update(w *ecs.World) {
 	s.stores.PPPTotal = s.stores.PPPpollenTotal + s.stores.PPPhoneyTotal
 }
 
+// addNurseExptoIHbees distributes nurse bee pesticide exposure across in-hive adult cohorts.
+//
+// Used for compatibility with older model versions where nurse bee exposure is calculated
+// separately then distributed proportionally among in-hive adult cohorts. Ensures the
+// full nurse exposure is accounted for in colony-level exposure statistics.
+//
+// Parameters:
+//   - PPPnurses: Total pesticide dose accumulated by nurse bees
+//   - NumIHbees: Total number of in-hive adult bees
+//   - coh: Age-structured in-hive bee cohorts
+//   - dose: Cohort dose array to be updated
 func (s *EtoxStorages) addNurseExptoIHbees(w *ecs.World, PPPnurses float64, NumIHbees float64, coh []int, dose []float64) {
 
 	AddOralDose := PPPnurses / NumIHbees
@@ -289,7 +317,7 @@ func (s *EtoxStorages) FeedOnHoneyStores(w *ecs.World, cons float64, number floa
 
 	// deflated the FeedOnHoneyStores function by introducing a slice for the honey stores and their PPP concentrations
 	// and simply iterating over this slice and breaking it in the process if consumption goal is reached.
-	for i, _ := range s.stores.EtoxHoneyEnergy {
+	for i := range s.stores.EtoxHoneyEnergy {
 		if cons < s.stores.EtoxHoneyEnergy[i] {
 			oralDose += cons * s.stores.EtoxHoneyConcentration[i] / number
 			s.stores.EtoxHoneyEnergy[i] -= cons

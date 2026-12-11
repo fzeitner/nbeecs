@@ -1,4 +1,4 @@
-// Package obs provides observers for extracting data from a beecs model.
+// Package obs provides observers for extracting data from model simulations.
 //
 // Observers are most easily used with so-called reporters from [ark-tools] or [ark-pixel].
 //

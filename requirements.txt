@@ -1,0 +1,10 @@
+# Python requirements for aggregating and plotting nbeecs simulation output
+# (_tests/py/*.py) and for the larval consumption fits
+# (_tests/LarvalConsumptionFits/LarvalConsumption.ipynb).
+#
+# Install with:  python -m pip install -r requirements.txt
+numpy>=1.26
+pandas>=2.0
+matplotlib>=3.8
+scipy>=1.11  # only needed for LarvalConsumption.ipynb
+# To run the notebook you additionally need Jupyter, e.g. `pip install jupyterlab`.

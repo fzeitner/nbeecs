@@ -10,6 +10,7 @@ import (
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
 	"github.com/fzeitner/nbeecs/util"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 	"gonum.org/v1/gonum/stat/distuv"
@@ -17,6 +18,17 @@ import (
 
 // Foraging performs the complete foraging process of each day.
 // It potentially performs multiple foraging rounds per day.
+//
+// This system implements a foraging simulation that models:
+//   - Forager recruitment and initialization
+//   - Resource discovery and patch selection
+//   - Dance communication and recruitment
+//   - Nectar and pollen collection
+//   - Energy expenditure and mortality during foraging
+//   - Food unloading into hive stores
+//
+// Each foraging round includes: patch updates, forager decisions, searching,
+// collecting, flight costs, mortality, dancing, unloading, and counting.
 type Foraging struct {
 	rng *rand.Rand
 
@@ -26,6 +38,8 @@ type Foraging struct {
 	danceParams        *params.Dance
 	energyParams       *params.EnergyContent
 	storeParams        *params.Stores
+	nursingParams      *params.Nursing
+	init               *params.InitialPopulation
 
 	foragePeriod  *globals.ForagingPeriod
 	stores        *globals.Stores
@@ -70,6 +84,8 @@ func (s *Foraging) Initialize(w *ecs.World) {
 	s.danceParams = ecs.GetResource[params.Dance](w)
 	s.energyParams = ecs.GetResource[params.EnergyContent](w)
 	s.storeParams = ecs.GetResource[params.Stores](w)
+	s.nursingParams = ecs.GetResource[params.Nursing](w)
+	s.init = ecs.GetResource[params.InitialPopulation](w)
 
 	s.foragingStats = ecs.GetResource[globals.ForagingStats](w)
 	s.foragePeriod = ecs.GetResource[globals.ForagingPeriod](w)
@@ -126,7 +142,6 @@ func (s *Foraging) Update(w *ecs.World) {
 	}
 
 	// TODO: Lazy winter bees.
-
 	round := 0
 	totalDuration := 0.0
 	for {
@@ -149,19 +164,50 @@ func (s *Foraging) Update(w *ecs.World) {
 	query = s.foragerFilter.Query()
 	for query.Next() {
 		act, _, _ := query.Get()
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
 		act.Current = activity.Resting
 	}
 }
 
 func (s *Foraging) Finalize(w *ecs.World) {}
 
+// newForagers creates new forager squadrons from in-hive bees that have reached
+// the age of first foraging. Handles both regular foragers and winter bees,
+// which have different characteristics based on birth season.
 func (s *Foraging) newForagers(w *ecs.World) {
 	if s.newCohorts.Foragers > 0 {
-		s.factory.CreateSquadrons(s.newCohorts.Foragers, int(s.time.Tick)-s.aff.Aff)
+		if !s.nursingParams.Winterbees {
+			s.factory.CreateSquadrons(s.newCohorts.Foragers, int(s.time.Tick)-s.aff.Aff, false)
+		} else {
+			year := int((s.time.Tick) / 365)
+			DayOfBirth := int(s.time.Tick) - s.aff.Aff
+			winterbee := false
+
+			for i := 0; i < s.newCohorts.Foragers; i++ {
+				if DayOfBirth >= 365-s.init.MaxAge+year*365 && DayOfBirth < 365-s.init.MinAge+year*365 { // original BEEHAVE assumes starting foragers (=winter bees) are aged 100 - 160 days already; Aff = adult time before foraging
+					if s.rng.Float64() <= (1./float64(s.init.MaxAge-s.init.MinAge))*float64(DayOfBirth-(365-(s.init.MaxAge+1))+year*365) { // assume linear increase in likelihood to turn into winterbees
+						winterbee = true
+					} else {
+						winterbee = false
+					}
+				} else if DayOfBirth >= 365-s.init.MinAge+year*365 { // original BEEHAVE assumes starting foragers are aged 100 - 160 days already!; this is just an estimate though, it would make a lot more sense to couple this to pop dynamic and nectar/pollen influxes
+					winterbee = true
+					// aligns with literature assuming eggs from august - september start turning into winterbees (21 days for theses eggs to turn into IHbees + some more to turn into foragers --> roughly start of october)
+					// there should eventually be a system introduced to actually differentiate between winterbees and summeerbees properly (mortalities, food demands, chance from egg onwards to turn into 1 of the 2, ...)
+				} else {
+					winterbee = false
+				}
+				s.factory.CreateSquadrons(1, DayOfBirth, winterbee)
+			}
+		}
+		s.newCohorts.Foragers = 0
 	}
-	s.newCohorts.Foragers = 0
 }
 
+// calcForagingProb calculates the probability that resting foragers will begin
+// foraging based on hive stores. Higher foraging probability when stores are low.
 func (s *Foraging) calcForagingProb() float64 {
 	if s.stores.Pollen/s.stores.IdealPollen > 0.5 && s.stores.Honey/s.stores.DecentHoney > 1 {
 		return 0
@@ -176,6 +222,8 @@ func (s *Foraging) calcForagingProb() float64 {
 	return prob
 }
 
+// foragingRound executes a single complete foraging round, coordinating all
+// the subprocesses that happen during one foraging cycle.
 func (s *Foraging) foragingRound(w *ecs.World, forageProb float64) (duration float64, foragers int) {
 	probCollectPollen := (1.0 - s.stores.Pollen/s.stores.IdealPollen) * s.danceParams.MaxProportionPollenForagers
 
@@ -195,6 +243,8 @@ func (s *Foraging) foragingRound(w *ecs.World, forageProb float64) (duration flo
 	return
 }
 
+// updatePatches recalculates patch characteristics including handling times,
+// energy efficiency, trip durations, mortality rates.
 func (s *Foraging) updatePatches(w *ecs.World) {
 	query := s.patchUpdateFilter.Query()
 	for query.Next() {
@@ -229,10 +279,15 @@ func (s *Foraging) updatePatches(w *ecs.World) {
 	}
 }
 
+// decisions makes individual forager decisions about whether to forage, which
+// resources to collect, and whether to continue foraging or rest.
 func (s *Foraging) decisions(w *ecs.World, probForage, probCollectPollen float64) {
 	query := s.foragerFilter.Query()
 	for query.Next() {
 		act, patch, milage := query.Get()
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
 
 		if act.Current != activity.Recruited {
 			act.PollenForager = s.rng.Float64() < probCollectPollen
@@ -292,6 +347,8 @@ func (s *Foraging) decisions(w *ecs.World, probForage, probCollectPollen float64
 	}
 }
 
+// searching handles foragers searching for new food sources, including both
+// initial searchers and recruits responding to dances.
 func (s *Foraging) searching(w *ecs.World) {
 	cumProb := 0.0
 	nonDetectionProb := 1.0
@@ -321,6 +378,10 @@ func (s *Foraging) searching(w *ecs.World) {
 	activityQuery := s.activityFilter.Query()
 	for activityQuery.Next() {
 		act := activityQuery.Get()
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
+
 		if act.Current == activity.Searching {
 			s.searches = append(s.searches, activityQuery.Entity())
 		} else if act.Current == activity.Recruited {
@@ -412,12 +473,18 @@ func (s *Foraging) searching(w *ecs.World) {
 	s.recruits = s.recruits[:0]
 }
 
+// collecting handles experienced foragers collecting resources from known patches
+// and calculating their trip distances and mileage.
 func (s *Foraging) collecting(w *ecs.World) {
 	sz := float64(s.foragerParams.SquadronSize)
 	foragerQuery := s.foragerFilterLoad.Query()
 	// reverted optional shuffling here. If foragers ever were to die because of max milage while some flowerpatches get depleted, shullfing here should be reconsidered.
 	for foragerQuery.Next() {
 		act, patch, milage, load := foragerQuery.Get()
+
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
 
 		if act.Current == activity.Experienced {
 			if act.PollenForager {
@@ -468,6 +535,8 @@ func (s *Foraging) collecting(w *ecs.World) {
 	}
 }
 
+// flightCost calculates energy expenditure and time costs of all foraging
+// activities for the current round, deducting honey from stores.
 func (s *Foraging) flightCost(w *ecs.World) (duration float64, foragers int) {
 	duration = 0.0
 	foragers = 0
@@ -475,6 +544,10 @@ func (s *Foraging) flightCost(w *ecs.World) (duration float64, foragers int) {
 	query := s.foragerFilter.Query()
 	for query.Next() {
 		act, patch, milage := query.Get()
+
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
 
 		if act.Current == activity.Searching {
 			dist := s.forageParams.SearchLength / 1000.0
@@ -505,12 +578,18 @@ func (s *Foraging) flightCost(w *ecs.World) (duration float64, foragers int) {
 	return
 }
 
+// mortality applies foraging-related mortality risk to foragers based on their current activity
+// and the associated mortality rates for different foraging behaviors.
 func (s *Foraging) mortality(w *ecs.World) {
 	searchDuration := s.forageParams.SearchLength / s.foragerParams.FlightVelocity
 
 	foragerQuery := s.foragerFilterSimple.Query()
 	for foragerQuery.Next() {
 		act, patch := foragerQuery.Get()
+
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
 
 		if act.Current == activity.Searching {
 			if s.rng.Float64() < 1-math.Pow(1-s.forageParams.MortalityPerSec, searchDuration) {
@@ -535,10 +614,17 @@ func (s *Foraging) mortality(w *ecs.World) {
 	s.toRemove = s.toRemove[:0]
 }
 
+// dancing implements the waggle dance communication system where successful
+// foragers recruit resting foragers to food sources they've discovered.
 func (s *Foraging) dancing(w *ecs.World) {
 	activityQuery := s.activityFilter.Query()
 	for activityQuery.Next() {
 		act := activityQuery.Get()
+
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
+
 		if act.Current == activity.Resting {
 			s.resting = append(s.resting, activityQuery.Entity())
 		} else if act.Current == activity.BringNectar || act.Current == activity.BringPollen {
@@ -635,10 +721,17 @@ func (s *Foraging) dancing(w *ecs.World) {
 	s.dances = s.dances[:0]
 }
 
+// unloading handles foragers returning with loads, adding the resources to
+// hive stores and resetting forager loads and activities.
 func (s *Foraging) unloading(w *ecs.World) {
 	query := s.loadFilter.Query()
 	for query.Next() {
 		act, load := query.Get()
+
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
+
 		if act.Current == activity.BringNectar {
 			s.stores.Honey = math.Min(
 				s.stores.Honey+load.Energy*float64(s.foragerParams.SquadronSize),
@@ -653,6 +746,8 @@ func (s *Foraging) unloading(w *ecs.World) {
 	}
 }
 
+// countForagers counts foragers by activity state for the current round and
+// stores the statistics for later analysis.
 func (s *Foraging) countForagers(w *ecs.World) {
 	sz := s.foragerParams.SquadronSize
 	round := globals.ForagingRound{}
@@ -660,6 +755,10 @@ func (s *Foraging) countForagers(w *ecs.World) {
 	query := s.activityFilter.Query()
 	for query.Next() {
 		act := query.Get()
+
+		if act.Reverted {
+			continue // reverted foragers get passed over; they do not act as foraging foragers but as nurses until reverted gets switched off again
+		}
 
 		switch act.Current {
 		case activity.Lazy:
@@ -684,6 +783,8 @@ func (s *Foraging) countForagers(w *ecs.World) {
 	s.foragingStats.Rounds = append(s.foragingStats.Rounds, round)
 }
 
+// patchCandidate represents a potential food source patch with its detection
+// probability and available resources.
 type patchCandidate struct {
 	Patch       ecs.Entity
 	Probability float64

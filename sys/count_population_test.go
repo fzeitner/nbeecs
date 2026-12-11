@@ -5,6 +5,7 @@ import (
 
 	"github.com/fzeitner/nbeecs/globals"
 	"github.com/fzeitner/nbeecs/params"
+
 	"github.com/mlange-42/ark/ecs"
 	"github.com/stretchr/testify/assert"
 )
@@ -52,7 +53,7 @@ func TestCountPopulation(t *testing.T) {
 	init.inHive.Workers[1] = 70
 	init.inHive.Drones[1] = 80
 
-	fac.CreateSquadrons(9, 0)
+	fac.CreateSquadrons(9, 0, false)
 
 	pop.Update(world)
 	assert.Equal(t, globals.PopulationStats{

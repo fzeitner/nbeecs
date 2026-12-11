@@ -7,6 +7,7 @@ import (
 	"os"
 
 	"github.com/fzeitner/nbeecs/comp"
+
 	"github.com/mlange-42/ark-tools/resource"
 	"github.com/mlange-42/ark/ecs"
 )
@@ -168,6 +169,7 @@ func Default() DefaultParams {
 			MaxBroodCells:              200_000,
 			DroneEggLayingSeasonStart:  115,
 			DroneEggLayingSeasonEnd:    240,
+			Winterbees:                 false,
 		},
 		InitialPopulation: InitialPopulation{
 			Count:     10_000,

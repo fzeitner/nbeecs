@@ -2,12 +2,25 @@ package sys
 
 import (
 	"github.com/fzeitner/nbeecs/globals"
+
 	"github.com/mlange-42/ark/ecs"
 )
 
-// AgeCohorts moves all cohort-based age classes to the next day's cohort.
-// It also handles transition from eggs to larvae, larvae to pupae and pupae to in-hive bees.
-// It does not handle transition from in-hive bees to foragers.
+// AgeCohorts advances all cohort-based age classes to the next day's cohort.
+// This system handles the daily progression of bees through developmental stages:
+// eggs → larvae → pupae → in-hive bees. It does not handle transition from
+// in-hive bees to foragers, which is managed by other systems.
+//
+// The cohort approach divides populations into age groups by day, allowing
+// the simulation to track age-specific behaviors and mortality.
+//
+//  1. New in-hive bees (emerged from pupae) are saved for initialization later
+//  2. In-hive bee cohorts shift up, with cohort 0 reset
+//  3. Pupal cohorts shift up, receiving the oldest larvae
+//  4. Larval cohorts shift up, receiving the oldest eggs
+//  5. Egg cohorts shift up, with cohort 0 reset for new egg layings
+//
+// This creates the daily aging effect where bees move through their life stages.
 type AgeCohorts struct {
 	eggs       *globals.Eggs
 	larvae     *globals.Larvae
@@ -43,6 +56,9 @@ func (s *AgeCohorts) Update(w *ecs.World) {
 
 func (s *AgeCohorts) Finalize(w *ecs.World) {}
 
+// shiftCohorts shifts all elements in a cohort array up by one position,
+// placing the add value in the first position. This implements the daily
+// aging effect where bees move to older cohorts.
 func shiftCohorts(coh []int, add int) {
 	for i := len(coh) - 1; i > 0; i-- {
 		coh[i] = coh[i-1]

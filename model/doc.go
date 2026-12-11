@@ -1,2 +1,2 @@
-// Package model provides a constructor for the default beecs model.
+// Package model provides a constructor for default model versions.
 package model
