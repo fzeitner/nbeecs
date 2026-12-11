@@ -123,12 +123,17 @@ python _tests/py/manuscript_plots.py --help
 
 All stochasticity draws from one random number generator per run, seeded by
 `params.RandomSeed.Seed`. A value `<= 0` (the default) means a random seed, so
-repeated runs differ. To make runs reproducible, you can set a seed per run in 
-the scenario's run loop, e.g.:
+repeated runs differ.
+
+The article scenarios in `_tests/scenarios/` are seeded: run `i` (0-based) of every
+model variant uses `p.RandomSeed.Seed = i + 1`, i.e. seeds 1 to 100. Re-running a
+scenario therefore reproduces its raw output and the aggregated CSV files exactly,
+and with them the data shown in the figures. Within a scenario, run `i` of each 
+variant (e.g. beecs and nbeecs) starts from the same seed:
 
 ```go
-for i := 0; i < 100; i++ {
-    p.RandomSeed.Seed = i + 1
+for i := 0; i < nRuns; i++ {
+    p.RandomSeed.Seed = i + 1 // fixed seed per run for reproducibility
     run(app, i, &p, name)
 }
 ```

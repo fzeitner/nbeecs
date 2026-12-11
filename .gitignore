@@ -17,3 +17,7 @@ __pycache__/
 .venv/
 venv/
 .vscode/
+
+# Keep the aggregated scenario results (beecs.csv, nbeecs*.csv) in the repository;
+# the raw per-run files in out/ stay ignored.
+!_tests/scenarios/*/*.csv

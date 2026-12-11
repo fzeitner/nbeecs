@@ -637,7 +637,6 @@ def plot_multiyear(file1, file2, file3, out_dir, format, appday, appdur, multiye
 
         ax.plot(data.ticks, q50, c=col, label=model)
         ax.fill_between(data.ticks, q10, q90, color=col, alpha=0.1)
-        ax.plot(data.ticks, data["HoneyEnergyStore_Q50"], c = col, linestyle = "--" )
 
 
     ax.set_xlim(0,365*multiyear)

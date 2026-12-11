@@ -10,10 +10,11 @@ package main
 
 import (
 	"fmt"
+	"time"
+
 	"github.com/fzeitner/nbeecs/model"
 	"github.com/fzeitner/nbeecs/obs"
 	"github.com/fzeitner/nbeecs/params"
-	"time"
 
 	"github.com/mlange-42/ark-tools/app"
 	"github.com/mlange-42/ark-tools/reporter"
@@ -79,6 +80,7 @@ func main() {
 
 	// beecs-ecotox (BEEHAVE_ecotox-like model without nurse bees)
 	for i := 0; i < nRuns; i++ {
+		p.RandomSeed.Seed = i + 1 // fixed seed per run for reproducibility
 		runBeecs(app, i, &p, &pe, "beecs")
 	}
 	fmt.Println("beecs:", time.Since(start))
@@ -86,6 +88,7 @@ func main() {
 	// nbeecs (nurse-bee-centred model)
 	pn.NursingRework.NewNursingLogic = true
 	for i := 0; i < nRuns; i++ {
+		p.RandomSeed.Seed = i + 1 // fixed seed per run for reproducibility
 		runNbeecs(app, i, &p, &pe, &pn, "nbeecs")
 	}
 	fmt.Println("nbeecs:", time.Since(start))

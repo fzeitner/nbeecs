@@ -13,10 +13,11 @@ package main
 
 import (
 	"fmt"
+	"time"
+
 	"github.com/fzeitner/nbeecs/model"
 	"github.com/fzeitner/nbeecs/obs"
 	"github.com/fzeitner/nbeecs/params"
-	"time"
 
 	"github.com/mlange-42/ark-tools/app"
 	"github.com/mlange-42/ark-tools/reporter"
@@ -95,6 +96,7 @@ func main() {
 	pn.NursingRework.HPGEffectsPFN = false
 	pn.NursingRework.HPGIntakeRed = false
 	for i := 0; i < nRuns; i++ {
+		p.RandomSeed.Seed = i + 1 // fixed seed per run for reproducibility
 		run(app, i, &p, &pe, &pn, "out/nbeecs-%04d.csv")
 	}
 	fmt.Println("nbeecs:", time.Since(start))
@@ -103,6 +105,7 @@ func main() {
 	pn.NursingRework.HPGEffectsPFN = true
 	pn.NursingRework.HPGIntakeRed = false
 	for i := 0; i < nRuns; i++ {
+		p.RandomSeed.Seed = i + 1 // fixed seed per run for reproducibility
 		run(app, i, &p, &pe, &pn, "out/nbeecs_PFNexposed-%04d.csv")
 	}
 	fmt.Println("nbeecs_PFNexposed:", time.Since(start))
@@ -111,6 +114,7 @@ func main() {
 	pn.NursingRework.HPGEffectsPFN = false
 	pn.NursingRework.HPGIntakeRed = true
 	for i := 0; i < nRuns; i++ {
+		p.RandomSeed.Seed = i + 1 // fixed seed per run for reproducibility
 		run(app, i, &p, &pe, &pn, "out/nbeecs_MaxPollenRed-%04d.csv")
 	}
 	fmt.Println("nbeecs_MaxPollenRed:", time.Since(start))
