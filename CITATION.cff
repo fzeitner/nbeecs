@@ -26,14 +26,14 @@ authors:
     affiliation: "Osnabrück University"
 version: 0.1.0  
 date-released: "2026-12-14"  
-#doi: "10.5281/zenodo.NNNNNNN"  # TODO: add the Zenodo concept DOI AFTER the first release (all versions)
-#identifiers:  # TODO: uncomment after the first release and fill in both DOIs
-#  - type: doi
-#    value: "10.5281/zenodo.NNNNNNN"
-#    description: "Zenodo concept DOI (all versions of nbeecs)"
-#  - type: doi
-#    value: "10.5281/zenodo.MMMMMMM"
-#    description: "Zenodo version DOI of nbeecs v0.1.0"
+doi: "10.5281/zenodo.25196649"  # Zenodo concept DOI (all versions, resolves to the latest)
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.25196649"
+    description: "Zenodo concept DOI (all versions of nbeecs)"
+  - type: doi
+    value: "10.5281/zenodo.25196650"
+    description: "Zenodo version DOI of nbeecs v0.1.0"
 license: GPL-3.0-only
 repository-code: "https://github.com/fzeitner/nbeecs" 
 keywords:

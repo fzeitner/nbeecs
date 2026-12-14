@@ -1,5 +1,7 @@
 # nbeecs
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25196649.svg)](https://doi.org/10.5281/zenodo.25196649)
+
 **nbeecs** is an individual-based model of honeybee (*Apis mellifera*) colony dynamics,
 written in [Go](https://go.dev). It extends [beecs](https://github.com/mlange-42/beecs) 
 and [beecs-ecotox](https://github.com/fzeitner/beecs-ecotox); both are Go re-implementations of
@@ -14,7 +16,7 @@ The model uses the [Ark](https://github.com/mlange-42/ark) Entity Component Syst
 
 - **Author and maintainer:** Felix Zeitner
 - **Article:** reference the article here once it is published (ToDo)
-- **Archived version (Zenodo):** include badge/link to Zenodo here (ToDo)
+- **Archived version (Zenodo):** v0.1.0: [10.5281/zenodo.25196650](https://doi.org/10.5281/zenodo.25196650)
 - **Model description (ODD protocol):** include link to article SI (including ODD protocol) here (ToDo)
 
 ## Contents

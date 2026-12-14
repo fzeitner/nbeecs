@@ -17,7 +17,8 @@ This file only lists changes made in nbeecs.
 Based on beecs-ecotox [v0.6.0](https://github.com/fzeitner/beecs-ecotox/releases/tag/v0.6.0).
 All entries below are relative to that release.
 
-Version archived on Zenodo for submission of the research article.
+Version archived on Zenodo for submission of the research article:
+[10.5281/zenodo.25196650](https://doi.org/10.5281/zenodo.25196650).
 
 ### Breaking changes
 
